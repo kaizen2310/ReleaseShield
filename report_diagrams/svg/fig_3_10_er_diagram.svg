@@ -1,0 +1,444 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="720pt" height="547.2pt" viewBox="0 0 720 547.2" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-05T15:05:52.526204</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.10.8, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 547.2 
+L 720 547.2 
+L 720 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 21.6 140.4 
+L 212.4 140.4 
+L 212.4 31.68 
+L 21.6 31.68 
+z
+" clip-path="url(#pa46d5255d6)" style="fill: #ffffff; stroke: #14532d; stroke-width: 1.3; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 262.8 154.8 
+L 468 154.8 
+L 468 18.72 
+L 262.8 18.72 
+z
+" clip-path="url(#pa46d5255d6)" style="fill: #ffffff; stroke: #14532d; stroke-width: 1.3; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 511.2 190.8 
+L 698.4 190.8 
+L 698.4 17.28 
+L 511.2 17.28 
+z
+" clip-path="url(#pa46d5255d6)" style="fill: #ffffff; stroke: #881337; stroke-width: 1.3; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 21.6 522 
+L 270 522 
+L 270 255.24 
+L 21.6 255.24 
+z
+" clip-path="url(#pa46d5255d6)" style="fill: #ffffff; stroke: #4c1d95; stroke-width: 1.3; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 392.4 406.8 
+L 648 406.8 
+L 648 254.16 
+L 392.4 254.16 
+z
+" clip-path="url(#pa46d5255d6)" style="fill: #ffffff; stroke: #78350f; stroke-width: 1.3; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 392.4 522 
+L 698.4 522 
+L 698.4 426.96 
+L 392.4 426.96 
+z
+" clip-path="url(#pa46d5255d6)" style="fill: #ffffff; stroke: #1e3a5f; stroke-width: 1.3; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 21.6 63.36 
+L 212.4 63.36 
+L 212.4 31.68 
+L 21.6 31.68 
+z
+" clip-path="url(#pa46d5255d6)" style="fill: #bbf7d0; stroke: #14532d; stroke-width: 1.3; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 262.8 50.4 
+L 468 50.4 
+L 468 18.72 
+L 262.8 18.72 
+z
+" clip-path="url(#pa46d5255d6)" style="fill: #bbf7d0; stroke: #14532d; stroke-width: 1.3; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 511.2 48.96 
+L 698.4 48.96 
+L 698.4 17.28 
+L 511.2 17.28 
+z
+" clip-path="url(#pa46d5255d6)" style="fill: #fecdd3; stroke: #881337; stroke-width: 1.3; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 21.6 286.92 
+L 270 286.92 
+L 270 255.24 
+L 21.6 255.24 
+z
+" clip-path="url(#pa46d5255d6)" style="fill: #ddd6fe; stroke: #4c1d95; stroke-width: 1.3; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_12">
+    <path d="M 392.4 285.84 
+L 648 285.84 
+L 648 254.16 
+L 392.4 254.16 
+z
+" clip-path="url(#pa46d5255d6)" style="fill: #fde68a; stroke: #78350f; stroke-width: 1.3; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_13">
+    <path d="M 214.402588 82.8 
+Q 237.601384 82.8 259.346736 82.8 
+" clip-path="url(#pa46d5255d6)" style="fill: none; stroke: #334155; stroke-width: 1.3; stroke-linecap: round"/>
+    <path d="M 254.146736 80.2 
+L 259.346736 82.8 
+L 254.146736 85.4 
+z
+" clip-path="url(#pa46d5255d6)" style="fill: #334155; stroke: #334155; stroke-width: 1.3; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_1">
+    <path d="M 320.4 154.8 
+L 320.4 226.8 
+L 147.6 226.8 
+" clip-path="url(#pa46d5255d6)" style="fill: none; stroke: #334155; stroke-width: 1.3; stroke-linecap: round"/>
+   </g>
+   <g id="patch_14">
+    <path d="M 147.6 228.803643 
+Q 147.6 245.163811 147.6 260.070535 
+" clip-path="url(#pa46d5255d6)" style="fill: none; stroke: #334155; stroke-width: 1.3; stroke-linecap: round"/>
+    <path d="M 150.2 254.870535 
+L 147.6 260.070535 
+L 145 254.870535 
+z
+" clip-path="url(#pa46d5255d6)" style="fill: #334155; stroke: #334155; stroke-width: 1.3; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_2">
+    <path d="M 403.2 154.8 
+L 403.2 226.8 
+L 518.4 226.8 
+" clip-path="url(#pa46d5255d6)" style="fill: none; stroke: #334155; stroke-width: 1.3; stroke-linecap: round"/>
+   </g>
+   <g id="patch_15">
+    <path d="M 518.4 228.799512 
+Q 518.4 244.801573 518.4 259.350189 
+" clip-path="url(#pa46d5255d6)" style="fill: none; stroke: #334155; stroke-width: 1.3; stroke-linecap: round"/>
+    <path d="M 521 254.150189 
+L 518.4 259.350189 
+L 515.8 254.150189 
+z
+" clip-path="url(#pa46d5255d6)" style="fill: #334155; stroke: #334155; stroke-width: 1.3; stroke-linecap: round"/>
+   </g>
+   <g id="patch_16">
+    <path d="M 471.454714 90 
+Q 489.601093 90 507.747472 90 
+" clip-path="url(#pa46d5255d6)" style="fill: none; stroke-dasharray: 4.81,2.08; stroke-dashoffset: 0; stroke: #334155; stroke-width: 1.3; stroke-linecap: round"/>
+    <path d="M 476.654714 92.6 
+L 471.454714 90 
+L 476.654714 87.4 
+" clip-path="url(#pa46d5255d6)" style="fill: none; stroke-dasharray: 4.81,2.08; stroke-dashoffset: 0; stroke: #334155; stroke-width: 1.3; stroke-linecap: round"/>
+    <path d="M 502.547472 87.4 
+L 507.747472 90 
+L 502.547472 92.6 
+" clip-path="url(#pa46d5255d6)" style="fill: none; stroke-dasharray: 4.81,2.08; stroke-dashoffset: 0; stroke: #334155; stroke-width: 1.3; stroke-linecap: round"/>
+   </g>
+   <g id="patch_17">
+    <path d="M 392.4 458.64 
+L 698.4 458.64 
+L 698.4 426.96 
+L 392.4 426.96 
+z
+" clip-path="url(#pa46d5255d6)" style="fill: #d0e2f5; stroke: #1e3a5f; stroke-width: 1.3; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_1">
+    <text style="font-size: 7.8px; font-family: 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #334155" x="117" y="41.583094" transform="rotate(-0 117 41.583094)">&lt;&lt;table&gt;&gt;</text>
+   </g>
+   <g id="text_2">
+    <text style="font-weight: 700; font-size: 10px; font-family: 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #0f172a" x="117" y="57.066563" transform="rotate(-0 117 57.066563)">repositories</text>
+   </g>
+   <g id="text_3">
+    <text style="font-size: 8.4px; font-family: 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1e293b" x="27.36" y="75.132563" transform="rotate(-0 27.36 75.132563)">PK  id : INTEGER</text>
+   </g>
+   <g id="text_4">
+    <text style="font-size: 8.4px; font-family: 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1e293b" x="27.36" y="88.914938" transform="rotate(-0 27.36 88.914938)">    owner : VARCHAR (idx)</text>
+   </g>
+   <g id="text_5">
+    <text style="font-size: 8.4px; font-family: 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1e293b" x="27.36" y="102.594938" transform="rotate(-0 27.36 102.594938)">    name : VARCHAR (idx)</text>
+   </g>
+   <g id="text_6">
+    <text style="font-size: 8.4px; font-family: 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1e293b" x="27.36" y="116.274938" transform="rotate(-0 27.36 116.274938)">    created_at : TIMESTAMP</text>
+   </g>
+   <g id="text_7">
+    <text style="font-size: 8.4px; font-family: 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1e293b" x="27.36" y="129.954938" transform="rotate(-0 27.36 129.954938)">UK  _owner_name_uc(owner, name)</text>
+   </g>
+   <g id="text_8">
+    <text style="font-size: 7.8px; font-family: 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #334155" x="365.4" y="28.623094" transform="rotate(-0 365.4 28.623094)">&lt;&lt;table&gt;&gt;</text>
+   </g>
+   <g id="text_9">
+    <text style="font-weight: 700; font-size: 10px; font-family: 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #0f172a" x="365.4" y="44.106563" transform="rotate(-0 365.4 44.106563)">releases</text>
+   </g>
+   <g id="text_10">
+    <text style="font-size: 8.4px; font-family: 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1e293b" x="268.56" y="62.172563" transform="rotate(-0 268.56 62.172563)">PK  id : INTEGER</text>
+   </g>
+   <g id="text_11">
+    <text style="font-size: 8.4px; font-family: 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1e293b" x="268.56" y="75.954938" transform="rotate(-0 268.56 75.954938)">FK  repository_id : INTEGER</text>
+   </g>
+   <g id="text_12">
+    <text style="font-size: 8.4px; font-family: 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1e293b" x="268.56" y="89.634938" transform="rotate(-0 268.56 89.634938)">    tag_name : VARCHAR (idx)</text>
+   </g>
+   <g id="text_13">
+    <text style="font-size: 8.4px; font-family: 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1e293b" x="268.56" y="103.314938" transform="rotate(-0 268.56 103.314938)">    previous_tag : VARCHAR?</text>
+   </g>
+   <g id="text_14">
+    <text style="font-size: 8.4px; font-family: 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1e293b" x="268.56" y="116.994938" transform="rotate(-0 268.56 116.994938)">    published_at : TIMESTAMP?</text>
+   </g>
+   <g id="text_15">
+    <text style="font-size: 8.4px; font-family: 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1e293b" x="268.56" y="130.674938" transform="rotate(-0 268.56 130.674938)">    created_at : TIMESTAMP</text>
+   </g>
+   <g id="text_16">
+    <text style="font-size: 8.4px; font-family: 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1e293b" x="268.56" y="144.354938" transform="rotate(-0 268.56 144.354938)">UK  _repo_tag_uc(repository_id, tag_name)</text>
+   </g>
+   <g id="text_17">
+    <text style="font-size: 7.7px; font-family: 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #334155" x="604.8" y="27.111516" transform="rotate(-0 604.8 27.111516)">&lt;&lt;table&gt;&gt;</text>
+   </g>
+   <g id="text_18">
+    <text style="font-weight: 700; font-size: 10px; font-family: 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #0f172a" x="604.8" y="42.661875" transform="rotate(-0 604.8 42.661875)">release_approvals</text>
+   </g>
+   <g id="text_19">
+    <text style="font-size: 8.3px; font-family: 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1e293b" x="516.96" y="60.660984" transform="rotate(-0 516.96 60.660984)">PK  id : INTEGER</text>
+   </g>
+   <g id="text_20">
+    <text style="font-size: 8.3px; font-family: 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1e293b" x="516.96" y="74.082141" transform="rotate(-0 516.96 74.082141)">    repository : VARCHAR (idx)</text>
+   </g>
+   <g id="text_21">
+    <text style="font-size: 8.3px; font-family: 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1e293b" x="516.96" y="87.402141" transform="rotate(-0 516.96 87.402141)">    release : VARCHAR (idx)</text>
+   </g>
+   <g id="text_22">
+    <text style="font-size: 8.3px; font-family: 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1e293b" x="516.96" y="100.620984" transform="rotate(-0 516.96 100.620984)">    status : VARCHAR</text>
+   </g>
+   <g id="text_23">
+    <text style="font-size: 8.3px; font-family: 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1e293b" x="516.96" y="114.042141" transform="rotate(-0 516.96 114.042141)">    approver_name : VARCHAR?</text>
+   </g>
+   <g id="text_24">
+    <text style="font-size: 8.3px; font-family: 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1e293b" x="516.96" y="127.362141" transform="rotate(-0 516.96 127.362141)">    approver_role : VARCHAR?</text>
+   </g>
+   <g id="text_25">
+    <text style="font-size: 8.3px; font-family: 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1e293b" x="516.96" y="140.580984" transform="rotate(-0 516.96 140.580984)">    notes : TEXT?</text>
+   </g>
+   <g id="text_26">
+    <text style="font-size: 8.3px; font-family: 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1e293b" x="516.96" y="154.007328" transform="rotate(-0 516.96 154.007328)">    actions_completed : JSON?</text>
+   </g>
+   <g id="text_27">
+    <text style="font-size: 8.3px; font-family: 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1e293b" x="516.96" y="167.322141" transform="rotate(-0 516.96 167.322141)">    created_at : TIMESTAMP</text>
+   </g>
+   <g id="text_28">
+    <text style="font-size: 8.3px; font-family: 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1e293b" x="516.96" y="180.642141" transform="rotate(-0 516.96 180.642141)">    updated_at : TIMESTAMP?</text>
+   </g>
+   <g id="text_29">
+    <text style="font-size: 7.7px; font-family: 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #334155" x="145.8" y="265.071516" transform="rotate(-0 145.8 265.071516)">&lt;&lt;table&gt;&gt;</text>
+   </g>
+   <g id="text_30">
+    <text style="font-weight: 700; font-size: 10px; font-family: 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #0f172a" x="145.8" y="280.495313" transform="rotate(-0 145.8 280.495313)">git_metrics</text>
+   </g>
+   <g id="text_31">
+    <text style="font-size: 8.3px; font-family: 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1e293b" x="27.36" y="298.620984" transform="rotate(-0 27.36 298.620984)">PK  id : INTEGER</text>
+   </g>
+   <g id="text_32">
+    <text style="font-size: 8.3px; font-family: 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1e293b" x="27.36" y="312.047328" transform="rotate(-0 27.36 312.047328)">FK  release_id : INTEGER (UNIQUE, CASCADE)</text>
+   </g>
+   <g id="text_33">
+    <text style="font-size: 8.3px; font-family: 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1e293b" x="27.36" y="325.362141" transform="rotate(-0 27.36 325.362141)">    release_interval_days : INTEGER</text>
+   </g>
+   <g id="text_34">
+    <text style="font-size: 8.3px; font-family: 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1e293b" x="27.36" y="338.682141" transform="rotate(-0 27.36 338.682141)">    commit_count : INTEGER</text>
+   </g>
+   <g id="text_35">
+    <text style="font-size: 8.3px; font-family: 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1e293b" x="27.36" y="352.002141" transform="rotate(-0 27.36 352.002141)">    merge_commit_count : INTEGER</text>
+   </g>
+   <g id="text_36">
+    <text style="font-size: 8.3px; font-family: 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1e293b" x="27.36" y="365.322141" transform="rotate(-0 27.36 365.322141)">    unique_contributors : INTEGER</text>
+   </g>
+   <g id="text_37">
+    <text style="font-size: 8.3px; font-family: 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1e293b" x="27.36" y="378.647328" transform="rotate(-0 27.36 378.647328)">    commits_per_day : FLOAT</text>
+   </g>
+   <g id="text_38">
+    <text style="font-size: 8.3px; font-family: 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1e293b" x="27.36" y="391.967328" transform="rotate(-0 27.36 391.967328)">    commits_per_contributor : FLOAT</text>
+   </g>
+   <g id="text_39">
+    <text style="font-size: 8.3px; font-family: 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1e293b" x="27.36" y="405.282141" transform="rotate(-0 27.36 405.282141)">    files_changed : INTEGER</text>
+   </g>
+   <g id="text_40">
+    <text style="font-size: 8.3px; font-family: 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1e293b" x="27.36" y="418.602141" transform="rotate(-0 27.36 418.602141)">    lines_added / lines_deleted : INTEGER</text>
+   </g>
+   <g id="text_41">
+    <text style="font-size: 8.3px; font-family: 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1e293b" x="27.36" y="431.922141" transform="rotate(-0 27.36 431.922141)">    code_churn : INTEGER</text>
+   </g>
+   <g id="text_42">
+    <text style="font-size: 8.3px; font-family: 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1e293b" x="27.36" y="445.247328" transform="rotate(-0 27.36 445.247328)">    avg_changes_per_file : FLOAT</text>
+   </g>
+   <g id="text_43">
+    <text style="font-size: 8.3px; font-family: 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1e293b" x="27.36" y="458.562141" transform="rotate(-0 27.36 458.562141)">    dependency_changes : INTEGER</text>
+   </g>
+   <g id="text_44">
+    <text style="font-size: 8.3px; font-family: 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1e293b" x="27.36" y="471.882141" transform="rotate(-0 27.36 471.882141)">    pr_count / merged_pr_count : INTEGER</text>
+   </g>
+   <g id="text_45">
+    <text style="font-size: 8.3px; font-family: 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1e293b" x="27.36" y="485.207328" transform="rotate(-0 27.36 485.207328)">    avg_pr_merge_time_hours : FLOAT</text>
+   </g>
+   <g id="text_46">
+    <text style="font-size: 8.3px; font-family: 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1e293b" x="27.36" y="498.527328" transform="rotate(-0 27.36 498.527328)">    max_pr_merge_time_hours : FLOAT</text>
+   </g>
+   <g id="text_47">
+    <text style="font-size: 8.3px; font-family: 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1e293b" x="27.36" y="511.842141" transform="rotate(-0 27.36 511.842141)">    large_pr_count : INTEGER</text>
+   </g>
+   <g id="text_48">
+    <text style="font-size: 7.9px; font-family: 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #334155" x="520.2" y="264.134672" transform="rotate(-0 520.2 264.134672)">&lt;&lt;table&gt;&gt;</text>
+   </g>
+   <g id="text_49">
+    <text style="font-weight: 700; font-size: 10px; font-family: 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #0f172a" x="520.2" y="279.541875" transform="rotate(-0 520.2 279.541875)">risk_assessments</text>
+   </g>
+   <g id="text_50">
+    <text style="font-size: 8.5px; font-family: 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1e293b" x="398.16" y="297.684141" transform="rotate(-0 398.16 297.684141)">PK  id : INTEGER</text>
+   </g>
+   <g id="text_51">
+    <text style="font-size: 8.5px; font-family: 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1e293b" x="398.16" y="311.833047" transform="rotate(-0 398.16 311.833047)">FK  release_id : INTEGER (UNIQUE, CASCADE)</text>
+   </g>
+   <g id="text_52">
+    <text style="font-size: 8.5px; font-family: 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1e293b" x="398.16" y="325.873047" transform="rotate(-0 398.16 325.873047)">    risk_score : FLOAT</text>
+   </g>
+   <g id="text_53">
+    <text style="font-size: 8.5px; font-family: 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1e293b" x="398.16" y="339.907734" transform="rotate(-0 398.16 339.907734)">    risk_level : VARCHAR</text>
+   </g>
+   <g id="text_54">
+    <text style="font-size: 8.5px; font-family: 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1e293b" x="398.16" y="353.844141" transform="rotate(-0 398.16 353.844141)">    confidence : FLOAT</text>
+   </g>
+   <g id="text_55">
+    <text style="font-size: 8.5px; font-family: 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1e293b" x="398.16" y="367.884141" transform="rotate(-0 398.16 367.884141)">    trend : VARCHAR</text>
+   </g>
+   <g id="text_56">
+    <text style="font-size: 8.5px; font-family: 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1e293b" x="398.16" y="382.033047" transform="rotate(-0 398.16 382.033047)">    findings_json : JSON?</text>
+   </g>
+   <g id="text_57">
+    <text style="font-size: 8.5px; font-family: 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1e293b" x="398.16" y="396.067734" transform="rotate(-0 398.16 396.067734)">    llm_explanation : VARCHAR?</text>
+   </g>
+   <g id="text_58">
+    <text style="font-size: 7.7px; font-family: 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #334155" x="545.4" y="436.791516" transform="rotate(-0 545.4 436.791516)">&lt;&lt;note&gt;&gt;</text>
+   </g>
+   <g id="text_59">
+    <text style="font-weight: 700; font-size: 9.5px; font-family: 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #0f172a" x="545.4" y="452.320547" transform="rotate(-0 545.4 452.320547)">Database Engine &amp; Fallback Notes</text>
+   </g>
+   <g id="text_60">
+    <text style="font-size: 8.3px; font-family: 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1e293b" x="398.16" y="470.447328" transform="rotate(-0 398.16 470.447328)">- Primary: PostgreSQL / Supabase (psycopg2-binary)</text>
+   </g>
+   <g id="text_61">
+    <text style="font-size: 8.3px; font-family: 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1e293b" x="398.16" y="484.127328" transform="rotate(-0 398.16 484.127328)">- Fallback: Local SQLite (backend/app/releaseshield.db)</text>
+   </g>
+   <g id="text_62">
+    <text style="font-size: 8.3px; font-family: 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1e293b" x="398.16" y="497.807328" transform="rotate(-0 398.16 497.807328)">- ApprovalService falls back to _IN_MEMORY_APPROVALS</text>
+   </g>
+   <g id="text_63">
+    <text style="font-size: 8.3px; font-family: 'Arial', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #1e293b" x="398.16" y="511.482141" transform="rotate(-0 398.16 511.482141)">- Alembic env.py tracks first 4 tables; ApprovalRecord in models/</text>
+   </g>
+   <g id="text_64">
+    <g id="patch_18">
+     <path d="M 228.345469 76.745391 
+L 246.854531 76.745391 
+Q 248.204531 76.745391 248.204531 75.395391 
+L 248.204531 67.164609 
+Q 248.204531 65.814609 246.854531 65.814609 
+L 228.345469 65.814609 
+Q 226.995469 65.814609 226.995469 67.164609 
+L 226.995469 75.395391 
+Q 226.995469 76.745391 228.345469 76.745391 
+z
+" style="fill: #ffffff; opacity: 0.92"/>
+    </g>
+    <text style="font-size: 9px; font-family: 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #0f172a" x="237.6" y="73.606641" transform="rotate(-0 237.6 73.606641)">1 .. *</text>
+   </g>
+   <g id="text_65">
+    <g id="patch_19">
+     <path d="M 197.500187 232.249125 
+L 277.699813 232.249125 
+Q 279.019813 232.249125 279.019813 230.929125 
+L 279.019813 222.670875 
+Q 279.019813 221.350875 277.699813 221.350875 
+L 197.500187 221.350875 
+Q 196.180187 221.350875 196.180187 222.670875 
+L 196.180187 230.929125 
+Q 196.180187 232.249125 197.500187 232.249125 
+z
+" style="fill: #ffffff; opacity: 0.92"/>
+    </g>
+    <text style="font-size: 8.8px; font-family: 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #0f172a" x="237.6" y="229.077" transform="rotate(-0 237.6 229.077)">1 .. 0..1 (CASCADE)</text>
+   </g>
+   <g id="text_66">
+    <g id="patch_20">
+     <path d="M 424.300188 232.249125 
+L 504.499813 232.249125 
+Q 505.819813 232.249125 505.819813 230.929125 
+L 505.819813 222.670875 
+Q 505.819813 221.350875 504.499813 221.350875 
+L 424.300188 221.350875 
+Q 422.980188 221.350875 422.980188 222.670875 
+L 422.980188 230.929125 
+Q 422.980188 232.249125 424.300188 232.249125 
+z
+" style="fill: #ffffff; opacity: 0.92"/>
+    </g>
+    <text style="font-size: 8.8px; font-family: 'Arial', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #0f172a" x="464.4" y="229.077" transform="rotate(-0 464.4 229.077)">1 .. 0..1 (CASCADE)</text>
+   </g>
+   <g id="text_67">
+    <g id="patch_21">
+     <path d="M 470.456828 79.427667 
+L 508.743172 79.427667 
+Q 509.988172 79.427667 509.988172 78.182667 
+L 509.988172 61.497333 
+Q 509.988172 60.252333 508.743172 60.252333 
+L 470.456828 60.252333 
+Q 469.211828 60.252333 469.211828 61.497333 
+L 469.211828 78.182667 
+Q 469.211828 79.427667 470.456828 79.427667 
+z
+" style="fill: #ffffff; opacity: 0.92"/>
+    </g>
+    <text style="font-size: 8.3px; font-family: 'Arial', 'DejaVu Sans', sans-serif; fill: #0f172a" transform="translate(477.835398 67.438317)">logical</text>
+    <text style="font-size: 8.3px; font-family: 'Arial', 'DejaVu Sans', sans-serif; fill: #0f172a" transform="translate(470.456828 76.435777)">(repo, tag)</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="pa46d5255d6">
+   <rect x="0" y="0" width="720" height="547.2"/>
+  </clipPath>
+ </defs>
+</svg>
