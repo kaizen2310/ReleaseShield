@@ -12,13 +12,14 @@ from app.models.repository import Repository
 from app.models.release import Release
 from app.models.git_metrics import GitMetricsDB
 from app.models.risk_assessment import RiskAssessmentDB
+from app.models.approval import ApprovalRecord
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
 config = context.config
 
-# Overwrite the sqlalchemy.url from the env file
-config.set_main_option("sqlalchemy.url", settings.DATABASE_URL.replace("%", "%%"))
+# Overwrite the sqlalchemy.url from the env file (supports DATABASE_URL or POSTGRES_* fallback)
+config.set_main_option("sqlalchemy.url", settings.SQLALCHEMY_DATABASE_URI.replace("%", "%%"))
 
 # Interpret the config file for Python logging.
 # This line sets up loggers basically.

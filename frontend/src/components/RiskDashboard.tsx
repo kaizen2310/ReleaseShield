@@ -1,8 +1,17 @@
-import { useState, useEffect } from 'react';
-import { analyzeRelease, getScenarios, submitApproval, toggleAction } from '../services/api';
+import { useState, useEffect, useId, useRef } from 'react';
+import {
+  analyzeRelease,
+  getScenarios,
+  getRepositories,
+  getReleaseVersions,
+  submitApproval,
+  toggleAction
+} from '../services/api';
 import type {
   UnifiedRiskReport,
   ScenarioPreset,
+  RepositoryOption,
+  ReleaseVersionOption,
   Severity,
   ActionStatus,
   ApprovalStatus,
@@ -21,11 +30,26 @@ export const RiskDashboard = () => {
   const [releaseType, setReleaseType] = useState<ReleaseType>('MINOR');
   const [environment, setEnvironment] = useState('production');
   const [scenario, setScenario] = useState('standard_healthy');
-  
+
+  const [repositories, setRepositories] = useState<RepositoryOption[]>([]);
+  const [customRepoMode, setCustomRepoMode] = useState(false);
+  const [versions, setVersions] = useState<ReleaseVersionOption[]>([]);
+  const [loadingVersions, setLoadingVersions] = useState(false);
+  const [versionsHint, setVersionsHint] = useState('');
+  const [customReleaseMode, setCustomReleaseMode] = useState(false);
+
   const [scenarios, setScenarios] = useState<ScenarioPreset[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [report, setReport] = useState<UnifiedRiskReport | null>(null);
+
+  const versionsReqIdRef = useRef(0);
+  const lastFetchedRepoRef = useRef('');
+
+  const repoFieldId = useId();
+  const releaseFieldId = useId();
+  const releaseTypeFieldId = useId();
+  const envFieldId = useId();
 
   // Approval Form State
   const [approverName, setApproverName] = useState('');
@@ -33,26 +57,102 @@ export const RiskDashboard = () => {
   const [approvalNotes, setApprovalNotes] = useState('');
   const [submittingApproval, setSubmittingApproval] = useState(false);
 
+  const loadVersionsForRepo = async (targetRepo: string, keepExistingTag = false, force = false) => {
+    const trimmed = targetRepo.trim();
+    if (!trimmed.includes('/')) {
+      setVersions([]);
+      setVersionsHint('');
+      return;
+    }
+    if (!force && lastFetchedRepoRef.current === trimmed) {
+      return;
+    }
+
+    const reqId = ++versionsReqIdRef.current;
+    lastFetchedRepoRef.current = trimmed;
+    setLoadingVersions(true);
+    setVersionsHint('');
+    try {
+      const list = await getReleaseVersions(trimmed);
+      if (reqId !== versionsReqIdRef.current) return; // Ignore stale out-of-order response
+      setVersions(list);
+      if (list.length > 0) {
+        setCustomReleaseMode(false);
+        const alreadyInList = list.some((v) => v.tag_name === release);
+        if (!keepExistingTag || !alreadyInList) {
+          const preferred = list.find((v) => v.cached) || list[0];
+          setRelease(preferred.tag_name);
+        }
+      } else {
+        setCustomReleaseMode(true);
+        setVersionsHint('No GitHub releases found for this repo — enter a tag manually.');
+      }
+    } catch {
+      if (reqId !== versionsReqIdRef.current) return;
+      setVersions([]);
+      setCustomReleaseMode(true);
+      setVersionsHint('Could not fetch tags — enter a tag manually.');
+    } finally {
+      if (reqId === versionsReqIdRef.current) {
+        setLoadingVersions(false);
+      }
+    }
+  };
+
   useEffect(() => {
     getScenarios()
       .then(setScenarios)
       .catch(() => {});
+    getRepositories()
+      .then(setRepositories)
+      .catch(() => {});
+    loadVersionsForRepo('facebook/react', true, true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const handleSelectRepository = (value: string) => {
+    if (value === '__custom__') {
+      setCustomRepoMode(true);
+      setVersions([]);
+      setVersionsHint('');
+      setCustomReleaseMode(true);
+      lastFetchedRepoRef.current = '';
+      return;
+    }
+    setCustomRepoMode(false);
+    setRepo(value);
+    loadVersionsForRepo(value, false, true);
+  };
+
+  const handleSelectRelease = (value: string) => {
+    if (value === '__custom__') {
+      setCustomReleaseMode(true);
+      return;
+    }
+    setCustomReleaseMode(false);
+    setRelease(value);
+  };
+
   const handleAnalyze = async () => {
-    if (!repo || !release) return;
+    const trimmedRepo = repo.trim();
+    const trimmedRelease = release.trim();
+    if (!trimmedRepo || !trimmedRelease) {
+      setError('Please specify both a repository (owner/name) and a target release tag.');
+      return;
+    }
     setLoading(true);
     setError('');
     
     try {
       const data = await analyzeRelease({
-        repository: repo,
-        release,
+        repository: trimmedRepo,
+        release: trimmedRelease,
         release_type: releaseType,
         target_environment: environment,
         scenario
       });
       setReport(data);
+      getRepositories().then(setRepositories).catch(() => {});
     } catch (err: any) {
       setError(err.response?.data?.detail || err.message || 'An error occurred during multi-agent analysis.');
     } finally {
@@ -159,32 +259,146 @@ export const RiskDashboard = () => {
         </div>
 
         {/* INPUTS ROW */}
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            handleAnalyze();
+          }}
+        >
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
           <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Repository</label>
-            <input
-              type="text"
-              value={repo}
-              onChange={(e) => setRepo(e.target.value)}
-              className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:bg-white outline-none font-medium"
-              placeholder="e.g. facebook/react"
-            />
+            <div className="flex items-center justify-between mb-1.5">
+              <label htmlFor={repoFieldId} className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
+                Repository
+              </label>
+              {repositories.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const nextCustom = !customRepoMode;
+                    setCustomRepoMode(nextCustom);
+                    if (nextCustom) {
+                      setVersions([]);
+                      setVersionsHint('');
+                      setCustomReleaseMode(true);
+                      lastFetchedRepoRef.current = '';
+                    } else if (repositories.length > 0) {
+                      const target = repositories.some((r) => r.repository === repo)
+                        ? repo
+                        : repositories[0].repository;
+                      setRepo(target);
+                      loadVersionsForRepo(target, true, true);
+                    }
+                  }}
+                  className="text-[11px] font-semibold text-indigo-600 hover:text-indigo-800"
+                >
+                  {customRepoMode ? 'Choose preset' : 'Custom repo'}
+                </button>
+              )}
+            </div>
+            {!customRepoMode && repositories.length > 0 ? (
+              <select
+                id={repoFieldId}
+                name="repository"
+                value={repositories.some((r) => r.repository === repo) ? repo : '__custom__'}
+                onChange={(e) => handleSelectRepository(e.target.value)}
+                className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:bg-white outline-none font-medium"
+              >
+                {repositories.map((item) => (
+                  <option key={item.repository} value={item.repository}>
+                    {item.repository} ({item.release_count > 0 ? `${item.release_count} releases` : item.source})
+                  </option>
+                ))}
+                <option value="__custom__">+ Custom GitHub repo...</option>
+              </select>
+            ) : (
+              <div className="flex gap-1.5">
+                <input
+                  id={repoFieldId}
+                  name="repository"
+                  type="text"
+                  value={repo}
+                  onChange={(e) => setRepo(e.target.value)}
+                  onBlur={() => {
+                    if (repo.includes('/')) loadVersionsForRepo(repo, true);
+                  }}
+                  autoCorrect="off"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:bg-white outline-none font-medium"
+                  placeholder="e.g. facebook/react"
+                />
+                <button
+                  type="button"
+                  onClick={() => loadVersionsForRepo(repo, false, true)}
+                  disabled={!repo.includes('/') || loadingVersions}
+                  className="px-2.5 py-2 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 rounded-xl disabled:opacity-50 whitespace-nowrap"
+                >
+                  {loadingVersions ? '...' : 'Fetch'}
+                </button>
+              </div>
+            )}
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Target Release Tag</label>
-            <input
-              type="text"
-              value={release}
-              onChange={(e) => setRelease(e.target.value)}
-              className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:bg-white outline-none font-medium"
-              placeholder="e.g. v19.0.0"
-            />
+            <div className="flex items-center justify-between mb-1.5">
+              <label htmlFor={releaseFieldId} className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
+                Target Release Tag
+              </label>
+              {versions.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setCustomReleaseMode(!customReleaseMode)}
+                  className="text-[11px] font-semibold text-indigo-600 hover:text-indigo-800"
+                >
+                  {customReleaseMode ? 'Choose tag' : 'Custom tag'}
+                </button>
+              )}
+            </div>
+            {!customReleaseMode && versions.length > 0 ? (
+              <select
+                id={releaseFieldId}
+                name="release"
+                value={versions.some((v) => v.tag_name === release) ? release : '__custom__'}
+                onChange={(e) => handleSelectRelease(e.target.value)}
+                disabled={loadingVersions}
+                className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:bg-white outline-none font-medium disabled:opacity-60"
+              >
+                {versions.map((v) => {
+                  const dateLabel = v.published_at ? v.published_at.slice(0, 10) : '';
+                  const tagMeta = [v.cached ? 'cached' : null, dateLabel || null].filter(Boolean).join(' • ');
+                  return (
+                    <option key={v.tag_name} value={v.tag_name}>
+                      {v.tag_name}{tagMeta ? ` (${tagMeta})` : ''}
+                    </option>
+                  );
+                })}
+                <option value="__custom__">+ Custom tag...</option>
+              </select>
+            ) : (
+              <input
+                id={releaseFieldId}
+                name="release"
+                type="text"
+                value={release}
+                onChange={(e) => setRelease(e.target.value)}
+                autoCorrect="off"
+                autoCapitalize="none"
+                spellCheck={false}
+                className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:bg-white outline-none font-medium"
+                placeholder={loadingVersions ? 'Loading releases...' : 'e.g. v19.0.0'}
+              />
+            )}
+            {versionsHint && (
+              <p className="mt-1 text-[11px] text-amber-700">{versionsHint}</p>
+            )}
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Release Type</label>
+            <label htmlFor={releaseTypeFieldId} className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Release Type</label>
             <select
+              id={releaseTypeFieldId}
+              name="release_type"
               value={releaseType}
               onChange={(e) => setReleaseType(e.target.value as ReleaseType)}
               className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:bg-white outline-none font-medium"
@@ -197,8 +411,10 @@ export const RiskDashboard = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Target Environment</label>
+            <label htmlFor={envFieldId} className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Target Environment</label>
             <select
+              id={envFieldId}
+              name="target_environment"
               value={environment}
               onChange={(e) => setEnvironment(e.target.value)}
               className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:bg-white outline-none font-medium"
@@ -235,7 +451,7 @@ export const RiskDashboard = () => {
 
         <div className="mt-6 flex justify-end">
           <button
-            onClick={handleAnalyze}
+            type="submit"
             disabled={loading}
             className="px-8 py-3 bg-indigo-600 text-white font-bold text-sm rounded-xl hover:bg-indigo-700 disabled:opacity-50 transition-all shadow-md shadow-indigo-100 flex items-center gap-2"
           >
@@ -249,6 +465,7 @@ export const RiskDashboard = () => {
             )}
           </button>
         </div>
+        </form>
 
         {error && (
           <div className="mt-4 p-4 bg-red-50 text-red-700 rounded-xl border border-red-200 text-sm flex items-start gap-2">

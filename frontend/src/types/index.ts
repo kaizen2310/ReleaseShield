@@ -113,6 +113,20 @@ export interface ScenarioPreset {
   expected_risk: Severity;
 }
 
+export interface RepositoryOption {
+  repository: string;
+  source: string;
+  release_count: number;
+  cached_tags_count: number;
+}
+
+export interface ReleaseVersionOption {
+  tag_name: string;
+  name: string;
+  published_at?: string;
+  cached: boolean;
+}
+
 export interface ApprovalSubmissionRequest {
   repository: string;
   release: string;

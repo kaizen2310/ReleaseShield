@@ -1,7 +1,6 @@
 """
 Unit tests for XGBoostRiskModel (ML prediction pipeline).
 Tests singleton pattern, score clamping, risk drivers, statistical fallback.
-STRICT RULE: No source file is modified.
 """
 import pytest
 from unittest.mock import patch

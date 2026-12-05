@@ -1,5 +1,6 @@
 from typing import Dict, Any, List
 from app.adapters.base import BaseAdapter
+from app.agents.git_agent.tools import count_high_risk_files
 from app.services.github_service import GitHubService
 from app.services.metrics_service import MetricsService
 
@@ -10,7 +11,7 @@ class GitAdapter(BaseAdapter):
     otherwise provides robust synthetic fallback for offline/demo operation.
     """
     async def fetch_data(self, repository: str, release: str, context: Dict[str, Any]) -> Dict[str, Any]:
-        owner, name = repository.split("/") if "/" in repository else ("unknown", repository)
+        owner, name = repository.strip().split("/", 1) if "/" in repository else ("unknown", repository.strip())
         
         # Check if custom override provided in context
         scenario = context.get("scenario", "standard_healthy")
@@ -32,12 +33,9 @@ class GitAdapter(BaseAdapter):
             metrics_dict = metrics.model_dump()
             
             # Enrich with high_risk_files count
-            high_risk_files = 0
-            for f in raw_data.get("comparison", {}).get("files", []):
-                filename = f.get("filename", "").lower()
-                if any(x in filename for x in ["auth", "security", "config", "docker", "migration", "payment", "core"]):
-                    high_risk_files += 1
-            metrics_dict["high_risk_files_touched"] = high_risk_files
+            metrics_dict["high_risk_files_touched"] = count_high_risk_files(
+                raw_data.get("comparison", {}).get("files", [])
+            )
             return {
                 "raw_release": raw_data,
                 "metrics": metrics_dict,

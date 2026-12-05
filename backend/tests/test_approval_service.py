@@ -1,10 +1,15 @@
 """
 Unit tests for ApprovalService.
 Tests key normalization, default PENDING state, and round-trip approval.
-STRICT RULE: No source file is modified.
 """
 import pytest
-from app.services.approval_service import ApprovalService, _IN_MEMORY_APPROVALS
+from app.db.database import SessionLocal
+from app.models.approval import ApprovalRecord
+from app.services.approval_service import (
+    ApprovalService,
+    _IN_MEMORY_APPROVALS,
+    _IN_MEMORY_ACTION_TOGGLES,
+)
 from app.schemas.unified_risk import ApprovalStatus
 
 
@@ -18,8 +23,15 @@ def _clear_key(repo: str, release: str):
 class TestApprovalService:
 
     def setup_method(self):
-        """Clear any state before each test."""
+        """Clear both in-memory fallback and isolated test DB rows before each test."""
         _IN_MEMORY_APPROVALS.clear()
+        _IN_MEMORY_ACTION_TOGGLES.clear()
+        db = SessionLocal()
+        try:
+            db.query(ApprovalRecord).delete()
+            db.commit()
+        finally:
+            db.close()
 
     def test_get_new_release_pending(self):
         result = ApprovalService.get_approval("owner/repo", "v1.0.0")

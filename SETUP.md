@@ -36,7 +36,16 @@ LLM_MODEL=gemini-3.8-flash
 
 ## 2. Running the Application
 
-To run ReleaseShield, open **two terminal windows**:
+### Option A: One-Click Windows Launchers (Recommended)
+
+From the `ReleaseShield/` root directory:
+- **Backend Server (`http://localhost:8000`)**: Double-click `run_backend.bat` (auto-creates SQLite/PostgreSQL tables on startup via `init_db()`).
+- **Frontend Dashboard (`http://localhost:5173`)**: Double-click `run_frontend.bat`.
+- **Test Suite**: Run `run_tests.bat fast` (fast suite) or `run_tests.bat` (full suite including live Gemini tests).
+
+### Option B: Manual Terminals
+
+To run ReleaseShield manually, open **two terminal windows**:
 
 ### Terminal 1: Backend Server (FastAPI + LangGraph + XGBoost)
 
@@ -52,11 +61,12 @@ To run ReleaseShield, open **two terminal windows**:
    ```
 
 3. Start the FastAPI development server:
-   ```bash
-   # On Windows PowerShell:
-   .\.venv\Scripts\python.exe -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+   ```powershell
+   # On Windows PowerShell (uses uv Python 3.12 with .venv packages):
+   $env:PYTHONPATH = "$PWD\.venv\Lib\site-packages;$PWD"
+   & "C:\Users\shree\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\python.exe" -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 
-   # Or using uv directly:
+   # Or on Linux / macOS / Docker:
    uv run python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
    ```
 
@@ -91,8 +101,8 @@ To run ReleaseShield, open **two terminal windows**:
 
 1. Open your browser and navigate to **`http://localhost:5173/`**.
 2. **Configure Release Context**:
-   - **Repository**: Enter a repository (e.g. `facebook/react`).
-   - **Target Release Tag**: Enter the release tag (e.g. `v19.0.0`).
+   - **Repository**: Choose a cached/tracked repo from the dropdown (e.g., `facebook/react`, `expressjs/express`), or click **Custom repo** (or `+ Custom GitHub repo...`) to enter any public `owner/name` repository and click **Fetch**.
+   - **Target Release Tag**: Select an available release tag from the automatically populated dropdown (cached tags show a `cached` indicator, e.g., `v19.0.0`), or click **Custom tag** to enter a manual tag.
    - **Release Type**: Select `MAJOR`, `MINOR`, `PATCH`, or `HOTFIX`.
    - **Target Environment**: Select `Production` or `Staging`.
 3. **Select an Evaluation Scenario Preset**:
@@ -103,11 +113,11 @@ To run ReleaseShield, open **two terminal windows**:
    - `Operational Instability`: 2 staging rollbacks, 31.5% pipeline failure rate, infrastructure drift.
 4. Click **Run Multi-Agent Risk Assessment**.
 5. **Inspect the Assessment Results**:
-   - **Overall Risk & Blended Score**: Weighted combination of deterministic rules and ML predictions.
+   - **Overall Risk & Blended Score**: Weighted combination of deterministic rules and ML predictions (persisted to DB, with trend comparison across releases via `GET /api/releases/history`).
    - **Hybrid Engine Breakdown**: Compare XGBoost ML probability vs. Deterministic Rule Score.
    - **Key Risk Drivers**: XGBoost feature importance attribution ranking the primary drivers of risk.
    - **The Four Domain Agents**: Inspect findings from Code Agent, Test Agent, Defect Agent, and Operations Agent.
-   - **Required Actions Checklist**: Review concrete readiness tasks and check off completed items.
+   - **Required Actions Checklist**: Review concrete readiness tasks and check off completed items (persisted to DB via `POST /api/releases/actions/toggle`).
    - **Mandatory Human Gatekeeper Sign-Off**:
      - Automated deployment is disabled by design.
      - Reviewers (e.g. Release Manager, QA Lead) submit formal `Approve` or `Reject` decisions with audit notes.

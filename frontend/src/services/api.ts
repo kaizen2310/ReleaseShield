@@ -3,6 +3,8 @@ import type {
   ReleaseAnalysisRequest,
   UnifiedRiskReport,
   ScenarioPreset,
+  RepositoryOption,
+  ReleaseVersionOption,
   ApprovalSubmissionRequest,
   HumanApprovalDetails,
   ActionToggleRequest
@@ -17,6 +19,18 @@ export const analyzeRelease = async (request: ReleaseAnalysisRequest): Promise<U
 
 export const getScenarios = async (): Promise<ScenarioPreset[]> => {
   const response = await axios.get(`${API_BASE_URL}/releases/scenarios`);
+  return response.data;
+};
+
+export const getRepositories = async (): Promise<RepositoryOption[]> => {
+  const response = await axios.get(`${API_BASE_URL}/releases/repositories`);
+  return response.data;
+};
+
+export const getReleaseVersions = async (repository: string): Promise<ReleaseVersionOption[]> => {
+  const response = await axios.get(`${API_BASE_URL}/releases/versions`, {
+    params: { repository }
+  });
   return response.data;
 };
 

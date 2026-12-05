@@ -1,8 +1,8 @@
 # ReleaseShield — Application Screenshots Index
 
 - **Capture Date**: 2026-12-05
-- **Git Commit Hash**: `b1a6268`
-- **Capture Setup**: Headless Chromium via Playwright (`1440×900` viewport, `deviceScaleFactor=2` -> `2880×1800` PNGs; `09_full_dashboard_overview.png` captured full-page), driving the live React/Vite frontend (`http://localhost:5173`) connected to the live FastAPI + LangGraph + XGBoost + Google Gemini backend (`http://127.0.0.1:8000`).
+- **Git Commit Base**: `c7c9cfa` (working tree with cascading dropdown & persistence updates)
+- **Capture Setup**: Headless Chromium via Playwright (`1440×900` viewport, `deviceScaleFactor=2` -> `2880×1800` PNGs; `09_full_dashboard_overview.png` captured full-page), driving the live React/Vite frontend connected to the live FastAPI + LangGraph + XGBoost backend.
 - **Consistent Scenario Story**: `facebook/react`, tag `v19.0.0`, release type `HOTFIX`, target environment `production`, preset `High Churn Hotfix / Rush Release` (`high_risk_hotfix`).
 
 ---
@@ -16,12 +16,12 @@ The previous 8 OS-window captures (`Screenshot 2026-12-05 144037.png` through `S
 
 ### 01_landing_page.png
 - **Suggested Caption**: `Screenshot: Initial ReleaseShield Dashboard Landing Page (actual)`
-- **Steps & Input**: Navigated to `http://localhost:5173/` and waited for `networkidle` and `GET /api/releases/scenarios` to populate the 5 evaluation scenario presets (default values: `facebook/react`, `v19.0.0`, `MINOR`, `production`, `Standard Healthy Release`).
-- **Report Description**: This view shows the initial landing interface of the ReleaseShield dashboard prior to executing a risk evaluation. The top configuration card exposes the repository and target tag fields, release type and environment selectors, five scenario preset buttons loaded dynamically from the backend, and a clear indicator confirming that deployment remains manual and human-gated.
+- **Steps & Input**: Navigated to the dashboard and waited for `networkidle`, `GET /api/releases/repositories`, `GET /api/releases/versions?repository=facebook/react`, and `GET /api/releases/scenarios` to populate the cascading dropdowns and 5 evaluation scenario presets (default values: `facebook/react (98 releases)`, `v19.0.0 (cached • 2024-12-05)`, `MINOR`, `production`, `Standard Healthy Release`).
+- **Report Description**: This view shows the initial landing interface of the ReleaseShield dashboard prior to executing a risk evaluation. The top configuration card exposes the cascading `Repository` and `Target Release Tag` dropdowns (each with `Custom repo` / `Custom tag` manual-entry toggles), release type and environment selectors, five scenario preset buttons loaded dynamically from the backend, and a clear indicator confirming that deployment remains manual and human-gated.
 
 ### 02_input_form.png
 - **Suggested Caption**: `Screenshot: Configured Release Context and Scenario Preset Input Form (actual)`
-- **Steps & Input**: Retained `facebook/react` and `v19.0.0`, selected `HOTFIX (Urgent Emergency)` for Release Type, `Production (High SLA)` for Target Environment, and clicked the `High Churn Hotfix / Rush Release` preset button.
+- **Steps & Input**: Kept `facebook/react (98 releases)` and `v19.0.0 (cached • 2024-12-05)` selected in the cascading dropdowns, chose `HOTFIX (Urgent Emergency)` for Release Type, `Production (High SLA)` for Target Environment, and clicked the `High Churn Hotfix / Rush Release` preset button.
 - **Report Description**: This screen shows the configured input parameters for a high-urgency hotfix release targeting production (`facebook/react @ v19.0.0`). Selecting the `High Churn Hotfix / Rush Release` preset highlights the active evaluation profile before submitting the assessment request to the multi-agent backend.
 
 ### 03_analysis_in_progress.png
@@ -47,7 +47,7 @@ The previous 8 OS-window captures (`Screenshot 2026-12-05 144037.png` through `S
 ### 07_recommendations_and_llm_report.png
 - **Suggested Caption**: `Screenshot: Actionable Recommendations and Gemini Explainable Risk Assessment Report (actual)`
 - **Steps & Input**: Scrolled to the lower dashboard grid displaying `Actionable Recommendations` alongside the `Explainable Risk Assessment Report` generated for `facebook/react @ v19.0.0`.
-- **Report Description**: This panel pairs six deterministic, domain-specific remediation steps (such as resolving blocker ticket `RS-204` and performing secondary architectural review on 19 core/security files) with the Markdown narrative synthesized by Google Gemini via `LLMExplanationService`. The narrative strictly grounds its executive summary (`Risk Score: 0.9`, `CRITICAL`, `Data Confidence: 0.94`) in observed multi-agent evidence without inventing external metrics.
+- **Report Description**: This panel pairs six deterministic, domain-specific remediation steps (such as resolving blocker ticket `RS-204` and performing secondary architectural review on 19 core/security files) with the structured narrative synthesized for `facebook/react @ v19.0.0` (rendered via deterministic evidence-grounded synthesis when live LLM generation is unavailable or falls back). The report strictly grounds its executive summary (`CRITICAL Risk (0.90)`, `Flaky Tests: 82.7% impact`, `4 Domain Agents`) in observed multi-agent evidence without inventing external metrics.
 
 ### 08_gatekeeper_approved.png
 - **Suggested Caption**: `Screenshot: Mandatory Human Gatekeeper Sign-Off Approved State (actual)`
@@ -61,10 +61,10 @@ The previous 8 OS-window captures (`Screenshot 2026-12-05 144037.png` through `S
 
 ### 10_error_validation_edge_case.png
 - **Suggested Caption**: `Screenshot: Input Validation Error Handling for Malformed Repository Format (actual)`
-- **Steps & Input**: Replaced the repository field with `"invalid-repo-format"` (missing `owner/name` slash) and clicked `Run Multi-Agent Risk Assessment`, triggering a `400 Bad Request` response from `POST /api/releases/analyze`.
-- **Report Description**: This edge-case view confirms graceful frontend and backend error handling when invalid repository input is supplied. FastAPI rejects the malformed identifier with HTTP `400`, and the dashboard surfaces a clear `Assessment Error` banner (`Invalid repository format. Must be owner/name (e.g. facebook/react).`) without crashing or corrupting existing state.
+- **Steps & Input**: Clicked `Custom repo` to switch into manual entry mode, entered `"invalid-repo-format"` (missing `owner/name` slash), and clicked `Run Multi-Agent Risk Assessment`, triggering a `400 Bad Request` response from `POST /api/releases/analyze`.
+- **Report Description**: This edge-case view confirms graceful frontend and backend validation error handling while also illustrating the `Custom repo` / `Choose preset` manual entry controls (`Fetch` button and custom tag input). FastAPI rejects the malformed identifier with HTTP `400`, and the dashboard surfaces a clear `Assessment Error` banner (`Invalid repository format. Must be owner/name (e.g. facebook/react).`) without crashing or corrupting existing state.
 
 ### 11_api_docs_swagger.png
 - **Suggested Caption**: `Screenshot: FastAPI Interactive OpenAPI (Swagger) Documentation (actual)`
-- **Steps & Input**: Navigated to `http://127.0.0.1:8000/docs` while the FastAPI backend was running and waited for Swagger UI (`OAS 3.1`) to render all routes and schemas.
-- **Report Description**: This screenshot shows the auto-generated OpenAPI 3.1 specification exposed by the ReleaseShield FastAPI backend (`version 0.1.0`). It documents all five implemented REST endpoints—`GET /api/health`, `POST /api/releases/analyze`, `GET /api/releases/scenarios`, `POST /api/releases/approval`, `GET /api/releases/approval`, and `POST /api/releases/actions/toggle`—along with their Pydantic request/response schemas.
+- **Steps & Input**: Navigated to `/docs` while the FastAPI backend was running and waited for Swagger UI (`OAS 3.1`) to render all routes and schemas.
+- **Report Description**: This screenshot shows the auto-generated OpenAPI 3.1 specification exposed by the ReleaseShield FastAPI backend (`version 0.1.0`). It documents all nine implemented REST endpoints—`GET /api/health`, `POST /api/releases/analyze`, `GET /api/releases/scenarios`, `GET /api/releases/repositories`, `GET /api/releases/versions`, `GET /api/releases/history`, `POST /api/releases/approval`, `GET /api/releases/approval`, and `POST /api/releases/actions/toggle`—along with their Pydantic request/response schemas.

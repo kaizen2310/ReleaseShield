@@ -1,5 +1,6 @@
 @echo off
 set "PYTHON_EXE=C:\Users\shree\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\python.exe"
+if not exist "%PYTHON_EXE%" set "PYTHON_EXE=%~dp0backend\.venv\Scripts\python.exe"
 cd /d "%~dp0backend"
 set "PYTHONPATH=%cd%\.venv\Lib\site-packages;%cd%"
 echo ========================================================

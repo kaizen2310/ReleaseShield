@@ -6,7 +6,6 @@ NOTE: BaselineService.calculate_statistics signature is:
   Returns a BaselineStatistic Pydantic object with fields:
     feature, current, historical_mean, historical_median, minimum, maximum,
     standard_deviation, ratio, deviation_from_mean, z_score
-STRICT RULE: No source file is modified.
 """
 import pytest
 from app.services.baseline_service import BaselineService

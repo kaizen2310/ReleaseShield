@@ -15,22 +15,25 @@
 ### 2.1 Frontend Presentation Layer (`frontend/`)
 - **Entry & Shell**: `frontend/src/main.tsx`, `frontend/src/App.tsx` — mounts `RiskDashboard` inside a full-page Tailwind layout (`react-router-dom` is declared in `frontend/package.json` but unused; single-page dashboard).
 - **Dashboard UI**: `frontend/src/components/RiskDashboard.tsx` —
-  - Release Context & Configuration form (repository `owner/name`, target tag, `ReleaseType`: `MAJOR`/`MINOR`/`PATCH`/`HOTFIX`, target environment `production`/`staging`).
+  - Release Context & Configuration form with cascading **Repository** dropdown (`GET /api/releases/repositories`) and **Target Release Tag** dropdown (`GET /api/releases/versions`) plus **Custom repo / Custom tag** fallback inputs, `ReleaseType`: `MAJOR`/`MINOR`/`PATCH`/`HOTFIX`, target environment `production`/`staging`.
   - Scenario Preset selector (populated via `GET /api/releases/scenarios`).
   - Mandatory Human Gatekeeper Banner & Sign-Off form (`Approve Release` / `Reject Release` via `POST /api/releases/approval`).
   - Overall Blended Risk Score card, Hybrid Engine Breakdown bar chart (XGBoost vs. Deterministic Score + Hard Gate alert), Key Risk Drivers grid, Four Domain Agent cards, Toggleable Required Actions Checklist (`POST /api/releases/actions/toggle`), Actionable Recommendations list, and Markdown Explainable Report (`react-markdown`).
-- **API Client & Types**: `frontend/src/services/api.ts` (Axios calls to `VITE_API_BASE_URL` defaulting to `http://localhost:8000/api`), `frontend/src/types/index.ts` (TypeScript interfaces mirroring `backend/app/schemas/unified_risk.py`).
+- **API Client & Types**: `frontend/src/services/api.ts` (Axios calls to `VITE_API_BASE_URL` defaulting to `http://localhost:8000/api`: `analyzeRelease`, `getScenarios`, `getRepositories`, `getReleaseVersions`, `submitApproval`, `getApproval`, `toggleAction`), `frontend/src/types/index.ts` (TypeScript interfaces mirroring `backend/app/schemas/unified_risk.py`).
 
 ### 2.2 API & Configuration Layer (`backend/app/`)
-- **FastAPI App**: `backend/app/main.py` — initializes `FastAPI(title="ReleaseShield", version="0.1.0")`, configures permissive CORS (`allow_origins=["*"]`), and mounts routers under `/api` (`health.router`) and `/api/releases` (`releases.router`).
+- **FastAPI App**: `backend/app/main.py` — initializes `FastAPI(title="ReleaseShield", version="0.1.0", lifespan=lifespan)` calling `init_db()` on startup, configures permissive CORS (`allow_origins=["*"]`), and mounts routers under `/api` (`health.router`) and `/api/releases` (`releases.router`).
 - **Settings**: `backend/app/config.py` — Pydantic `BaseSettings` loading `.env` (`POSTGRES_*`, `DATABASE_URL`, `GITHUB_TOKEN`, `LLM_API_KEY`, `LLM_MODEL` defaulting to `"gemini-1.5-pro"`).
 - **Health Route**: `backend/app/api/routes/health.py` — `GET /api/health`.
 - **Releases Router**: `backend/app/api/routes/releases.py` —
-  - `POST /api/releases/analyze` — validates `owner/name` and `release`, invokes `multi_agent_orchestrator.ainvoke(...)`, overlays `_ACTION_TOGGLE_STORE`, and returns `UnifiedRiskReport` JSON (plus backward-compatible `metrics` and `findings` fields).
+  - `POST /api/releases/analyze` — validates `owner/name` and `release`, invokes `multi_agent_orchestrator.ainvoke(...)`, overlays persisted action statuses via `ApprovalService.get_action_statuses()` (plus `_ACTION_TOGGLE_STORE`), and returns `UnifiedRiskReport` JSON (plus backward-compatible `metrics` and `findings` fields).
   - `GET /api/releases/scenarios` — returns `ScenarioManager.PRESETS`.
+  - `GET /api/releases/repositories` — lists cached repositories from `data/raw/github/` (`facebook/react`, `expressjs/express`, etc.) plus DB-tracked repositories.
+  - `GET /api/releases/versions` — returns non-draft/non-prerelease release tags for a repository from `GitHubCache` / GitHub API (with local DB fallback and optional `refresh=true`).
+  - `GET /api/releases/history` — returns recent persisted `RiskAssessmentDB` rows and current approval statuses.
   - `POST /api/releases/approval` — records human gatekeeper sign-off via `ApprovalService.submit_approval(...)`.
   - `GET /api/releases/approval` — fetches current `HumanApprovalDetails` via `ApprovalService.get_approval(...)`.
-  - `POST /api/releases/actions/toggle` — updates checklist item status (`PENDING`, `COMPLETED`, `WAIVED`) in `_ACTION_TOGGLE_STORE` (in-memory dict).
+  - `POST /api/releases/actions/toggle` — persists checklist item status (`PENDING`, `COMPLETED`, `WAIVED`) to `ApprovalRecord.actions_completed` via `ApprovalService.toggle_action(...)` with `_ACTION_TOGGLE_STORE` mirror.
 
 ### 2.3 Telemetry Adapters (`backend/app/adapters/`)
 - **Base Interface**: `backend/app/adapters/base.py` — `BaseAdapter` ABC defining `async def fetch_data(repository, release, context)`.
@@ -44,16 +47,16 @@
 - **Primary Multi-Agent Orchestrator**: `backend/app/agents/multi_agent_orchestrator.py` — compiles a 6-node `LangGraph` `StateGraph(MultiAgentState)`:
   1. `gather_adapter_data_node` (calls the 4 adapters)
   2. `run_domain_agents_node` (invokes `CodeAgent`, `TestAgent`, `DefectAgent`, `OperationsAgent`)
-  3. `run_hybrid_risk_engine_node` (invokes `HybridRiskEngine.evaluate`)
+  3. `run_hybrid_risk_engine_node` (fetches up to 3 prior `RiskAssessmentDB` scores via `_get_previous_risk_scores()` and invokes `HybridRiskEngine.evaluate`)
   4. `generate_recommendations_node` (invokes `RecommendationEngine.generate`)
-  5. `generate_explanation_node` (invokes `LLMExplanationService.generate_explanation`, with deterministic Markdown fallback)
-  6. `finalize_unified_report_node` (fetches `ApprovalService.get_approval` and builds `UnifiedRiskReport`)
+  5. `generate_explanation_node` (invokes `LLMExplanationService.generate_explanation`, validates via `CriticService.validate_explanation()` with 1 retry on rejection, and falls back to deterministic Markdown if unavailable)
+  6. `finalize_unified_report_node` (persists `Repository`, `Release`, non-synthetic `GitMetricsDB`, and `RiskAssessmentDB` via `_persist_unified_assessment()`, then fetches `ApprovalService.get_approval` and builds `UnifiedRiskReport`)
 - **4 Deterministic Domain Agents**:
   - `CodeAgent` (`backend/app/agents/code_agent.py`): evaluates `code_churn`, `files_changed`, `avg_pr_merge_time_hours`, `high_risk_files_touched`.
   - `TestAgent` (`backend/app/agents/test_agent.py`): evaluates `pass_rate_pct`, `coverage_delta_pct`, `flaky_tests_count`, `untested_critical_modules`.
   - `DefectAgent` (`backend/app/agents/defect_agent.py`): evaluates `open_blockers` (P0 gate), `open_critical`, `defect_density_per_kloc`, `regression_defects`.
   - `OperationsAgent` (`backend/app/agents/operations_agent.py`): evaluates `staging_rollbacks_7d`, `pipeline_success_rate_pct`, `infra_config_drift`, `error_budget_burn_pct` / `p95_latency_delta_ms`.
-- **Legacy / Historical Git-Only Agent**: `backend/app/agents/git_agent/` (`workflow.py`, `nodes.py`, `state.py`) — compiles an 11-node conditional `StateGraph(GitAgentState)` with error short-circuiting and an LLM-Critic validation loop (`evidence_critic` <-> `generate_llm_explanation`, up to 2 retries). Used by `backend/scripts/collect_historical_releases.py` (not exposed via FastAPI routes). `prompts.py` and `tools.py` are empty placeholder files.
+- **Legacy / Historical Git-Only Agent**: `backend/app/agents/git_agent/` (`workflow.py`, `nodes.py`, `state.py`, `prompts.py`, `tools.py`) — compiles an 11-node conditional `StateGraph(GitAgentState)` with error short-circuiting and an LLM-Critic validation loop (`evidence_critic` <-> `generate_llm_explanation`, up to 2 retries). Used by `backend/scripts/collect_historical_releases.py` (not exposed via FastAPI routes). `prompts.py` supplies shared Gemini prompt builders and `tools.py` supplies `count_high_risk_files` and `build_git_recommendations`.
 
 ### 2.5 Intelligence, Scoring, Recommendation & Governance Services (`backend/app/ml/`, `backend/app/services/`, `backend/app/llm/`)
 - **XGBoost Risk Model**: `backend/app/ml/risk_model.py` — `XGBoostRiskModel` (singleton). Trains `xgb.XGBRegressor(n_estimators=50, max_depth=3, learning_rate=0.08)` on 1,000 synthetic release samples (`healthy` 40%, `moderate` 30%, `high_risk` 18%, `critical` 12%) across 13 features (`FEATURE_METADATA`). Falls back to `_compute_statistical_score()` if `xgboost`/`numpy` are absent. Enforces a `blocker_floor` when `open_blockers > 0`, and computes ranked `RiskDriver` attribution percentages (`drivers[:6]`).
@@ -64,10 +67,10 @@
   4. Applies sequential Hard Gates (`if/elif`): Gate A (`open_blockers > 0` -> `max(blended, 0.90)`), Gate B (`pass_rate_pct < 92.0` -> `max(blended, 0.80)`), Gate C (`staging_rollbacks_7d >= 2` -> `max(blended, 0.85)`).
   5. Clamps to `[0.02, 0.99]`, maps to `Severity` (`>=0.80 CRITICAL`, `>=0.60 HIGH`, `>=0.30 MEDIUM`, else `LOW`), and computes `RiskTrend`.
 - **Recommendation Engine**: `backend/app/services/recommendation_engine.py` — converts domain metrics into concrete remediation text (`recommendations`) and structured `RequiredAction` checklist items (`ACT-DEF-*`, `ACT-TST-*`, `ACT-OPS-*`, `ACT-COD-*`, plus mandatory `ACT-GOV-*`).
-- **Approval Service**: `backend/app/services/approval_service.py` — manages `ApprovalStatus` (`PENDING_APPROVAL`, `APPROVED`, `REJECTED`, `CHANGES_REQUESTED`) in `release_approvals` DB table with `_IN_MEMORY_APPROVALS` fallback; enforces `deployment_blocked = (status != APPROVED)`.
+- **Approval Service**: `backend/app/services/approval_service.py` — manages `ApprovalStatus` (`PENDING_APPROVAL`, `APPROVED`, `REJECTED`, `CHANGES_REQUESTED`) and `actions_completed` checklist toggles in `release_approvals` DB table with `_IN_MEMORY_APPROVALS` and `_IN_MEMORY_ACTION_TOGGLES` fallbacks; enforces `deployment_blocked = (status != APPROVED)`.
 - **LLM Explanation & Critic**:
-  - `backend/app/llm/explanation_service.py` — calls Google Gemini (`google-genai` `client.models.generate_content`) at `temperature=0.2` using structured evidence.
-  - `backend/app/llm/critic_service.py` — validates LLM explanations against deterministic evidence via Gemini JSON schema (`CriticValidation`); used only in `git_agent` workflow.
+  - `backend/app/llm/explanation_service.py` — calls Google Gemini (`google-genai` `client.models.generate_content`) at `temperature=0.2` using structured evidence and shared `git_agent/prompts.py`.
+  - `backend/app/llm/critic_service.py` — validates LLM explanations against deterministic evidence via Gemini JSON schema (`CriticValidation`); wired into both `multi_agent_orchestrator.py` and `git_agent/nodes.py`.
 - **GitHub & Historical Analysis Services**:
   - `backend/app/github/` (`client.py`, `cache.py`, `releases.py`, `commits.py`, `prs.py`, `pull_requests.py`) — async `httpx` GitHub REST API client with local JSON disk cache (`data/raw/github/`). (`get_pull_requests_for_commits` in `pull_requests.py` is a `pass` stub).
   - `backend/app/services/github_service.py`, `metrics_service.py`, `baseline_service.py`, `risk_service.py`, `persistence_service.py` — GitHub release comparison, 17-feature `GitMetrics` computation, Z-score/ratio historical baseline anomaly analysis, and ORM persistence.
@@ -131,7 +134,7 @@
 | Feature / Component | Status in Codebase | Evidence / Notes |
 | :--- | :--- | :--- |
 | **React RiskDashboard UI** | **Implemented** | `frontend/src/components/RiskDashboard.tsx` (766 lines) |
-| **FastAPI REST API (`/health`, `/analyze`, `/scenarios`, `/approval`, `/actions/toggle`)** | **Implemented** | `backend/app/api/routes/releases.py`, `health.py` |
+| **FastAPI REST API (`/health`, `/analyze`, `/scenarios`, `/repositories`, `/versions`, `/history`, `/approval`, `/actions/toggle`)** | **Implemented** | `backend/app/api/routes/releases.py`, `health.py` |
 | **4-Agent LangGraph Orchestrator** | **Implemented** | `backend/app/agents/multi_agent_orchestrator.py` (linear 6-node graph) |
 | **4 Deterministic Domain Agents** | **Implemented** | `code_agent.py`, `test_agent.py`, `defect_agent.py`, `operations_agent.py` |
 | **Hybrid Risk Engine + XGBoost Model** | **Implemented** | `hybrid_risk_engine.py`, `ml/risk_model.py` (trained on 1,000 synthetic samples at init) |
@@ -139,13 +142,13 @@
 | **Mandatory Human Gatekeeper Approval** | **Implemented** | `approval_service.py` (DB + in-memory fallback) |
 | **GitHub API Integration + Disk Cache** | **Implemented** | `app/github/*`, `git_adapter.py` (falls back to synthetic on failure) |
 | **Gemini LLM Explanation + Deterministic Fallback** | **Implemented** | `explanation_service.py`, `multi_agent_orchestrator.py` |
-| **PostgreSQL + Automatic SQLite Fallback** | **Implemented** | `app/db/database.py` |
+| **PostgreSQL + Automatic SQLite Fallback** | **Implemented** | `app/db/database.py` (`init_db()` on FastAPI lifespan startup) |
 | **Docker Compose (`backend` + `postgres:15-alpine`)** | **Implemented** | `docker-compose.yml`, `backend/Dockerfile` |
-| **Legacy `git_agent` Workflow + Critic Loop** | **Implemented (CLI-only)** | `app/agents/git_agent/workflow.py` (used by `collect_historical_releases.py`, not wired to `POST /analyze`) |
-| **CriticService in Multi-Agent Flow** | **Not Wired (Git-Agent only)** | `critic_service.py` is only invoked in `git_agent/nodes.py`, not in `multi_agent_orchestrator.py` |
+| **Legacy `git_agent` Workflow + Critic Loop** | **Implemented (CLI-only)** | `app/agents/git_agent/workflow.py` (used by `collect_historical_releases.py`, not exposed as an HTTP route) |
+| **CriticService in Multi-Agent Flow** | **Implemented** | `critic_service.py` wired into `generate_explanation_node()` in `multi_agent_orchestrator.py` (1 retry on rejection) |
 | **Live CI / Jira / APM Connectors** | **Planned Only (Synthetic/Mock)** | Mentioned in `TestAdapter`, `DefectAdapter`, `OperationsAdapter` docstrings; no live HTTP clients exist |
-| **DB Persistence for Action Toggles** | **Partial (In-Memory Only)** | `ApprovalRecord.actions_completed` column exists in `approval.py`, but `/actions/toggle` uses `_ACTION_TOGGLE_STORE` dict |
-| **DB Persistence of `UnifiedRiskReport`** | **Not Wired** | `PersistenceService` is only called in `git_agent/nodes.py`, not in `multi_agent_orchestrator.py` |
+| **DB Persistence for Action Toggles** | **Implemented** | `ApprovalService.toggle_action()` persists into `ApprovalRecord.actions_completed` with `_IN_MEMORY_ACTION_TOGGLES` fallback |
+| **DB Persistence of `UnifiedRiskReport` & Dynamic Trend** | **Implemented** | `multi_agent_orchestrator.py` persists via `_persist_unified_assessment()` and queries prior `RiskAssessmentDB` scores |
 | **Frontend Container / CI/CD Pipeline** | **Not Configured** | No frontend Dockerfile in `docker-compose.yml`; no `.github/workflows/` directory |
 | **Multi-page Routing (`react-router-dom`)** | **Unused Dependency** | Listed in `frontend/package.json` but `App.tsx` renders only `RiskDashboard` |
-| **`git_agent/prompts.py`, `tools.py`, `pull_requests.py:get_pull_requests_for_commits`** | **Placeholders / Stubs** | Placeholder comment or `pass` body |
+| **`pull_requests.py:get_pull_requests_for_commits`** | **Placeholder / Stub** | Unimplemented `pass` body (`git_agent/prompts.py` & `tools.py` are now implemented) |

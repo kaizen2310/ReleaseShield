@@ -1,7 +1,6 @@
 """
 Extended integration tests for the ReleaseShield FastAPI application.
 These complement the existing test_integration.py without duplicating.
-STRICT RULE: No source file is modified.
 """
 import pytest
 from httpx import AsyncClient, ASGITransport

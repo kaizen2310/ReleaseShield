@@ -1,7 +1,6 @@
 """
 Unit tests for ScenarioManager.
 Tests preset list, lookup, fallback.
-STRICT RULE: No source file is modified.
 """
 import pytest
 from app.adapters.scenario_manager import ScenarioManager

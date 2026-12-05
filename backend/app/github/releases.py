@@ -15,9 +15,13 @@ async def get_release_by_tag(owner: str, repo: str, tag: str) -> Dict[str, Any]:
             raise ValueError(f"Release or tag '{tag}' not found in {owner}/{repo}")
         raise
 
-async def get_all_releases(owner: str, repo: str, limit: int = 30) -> list[Dict[str, Any]]:
+async def get_all_releases(owner: str, repo: str, limit: int = 30, use_cache: bool = True) -> list[Dict[str, Any]]:
     # Just fetch one page of 100 for now to find previous releases
-    response = await github_client.get(f"/repos/{owner}/{repo}/releases", params={"per_page": min(limit, 100)})
+    response = await github_client.get(
+        f"/repos/{owner}/{repo}/releases",
+        params={"per_page": min(limit, 100)},
+        use_cache=use_cache,
+    )
     return response.json()
 
 async def get_previous_release(owner: str, repo: str, current_tag: str) -> Optional[Dict[str, Any]]:

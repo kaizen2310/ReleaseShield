@@ -18,7 +18,7 @@ draw_actor(ax, 8.35, 2.20, "<<system>>\nGoogle Gemini API", fontsize=9.8)
 
 # Use Cases inside boundary (vertically well-spaced)
 ucs = [
-    ("uc1", 4.70, 5.28, 2.70, 0.58, "Configure Release &\nSelect Scenario Preset", "blue"),
+    ("uc1", 4.70, 5.28, 2.75, 0.58, "Pick Repo / Tag Dropdown &\nSelect Scenario Preset", "blue"),
     ("uc2", 4.70, 4.30, 2.80, 0.62, "Run Multi-Agent\nRisk Assessment", "orange"),
     ("uc3", 4.70, 3.30, 2.75, 0.60, "Inspect Risk Drivers,\nAgents & Explanation", "purple"),
     ("uc4", 4.70, 2.35, 2.70, 0.58, "Toggle Required Action\nChecklist Status", "orange"),

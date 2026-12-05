@@ -40,7 +40,7 @@ tiers = [
         ("uv", "Python Pkg Mgr"),
         ("pnpm", "Node Pkg Mgr"),
         ("Docker Compose", "v3.8"),
-        ("pytest", "9.1.1"),
+        ("pytest", "8.4.2 / 0.23.8"),
         ("oxlint", "1.81.0"),
     ]),
 ]

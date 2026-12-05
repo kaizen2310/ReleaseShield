@@ -62,3 +62,8 @@ def get_db():
         yield db
     finally:
         db.close()
+
+def init_db():
+    """Ensure all ORM tables exist on the active database engine."""
+    import app.models  # noqa: F401 - register all SQLAlchemy models on Base.metadata
+    Base.metadata.create_all(bind=engine)

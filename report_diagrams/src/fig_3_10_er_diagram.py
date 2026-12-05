@@ -120,7 +120,7 @@ draw_uml_class(
         "- Primary: PostgreSQL / Supabase (psycopg2-binary)",
         "- Fallback: Local SQLite (backend/app/releaseshield.db)",
         "- ApprovalService falls back to _IN_MEMORY_APPROVALS",
-        "- Alembic env.py tracks first 4 tables; ApprovalRecord in models/",
+        "- All 5 ORM models registered in alembic/env.py & init_db()",
     ],
     role="blue", line_h=0.19, body_fs=8.3, fontsize=9.5, stereotype="<<note>>"
 )

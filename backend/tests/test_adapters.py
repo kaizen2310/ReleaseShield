@@ -1,7 +1,6 @@
 """
 Unit tests for async adapters: TestAdapter, DefectAdapter, OperationsAdapter, GitAdapter.
 NOTE: GitAdapter tries a real GitHub API call first; we mock it to force synthetic fallback.
-STRICT RULE: No source file is modified.
 """
 import pytest
 from unittest.mock import AsyncMock, patch

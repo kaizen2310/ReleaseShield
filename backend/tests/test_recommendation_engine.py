@@ -1,7 +1,6 @@
 """
 Unit tests for RecommendationEngine.
 Tests action generation for all trigger conditions.
-STRICT RULE: No source file is modified.
 """
 import pytest
 from app.services.recommendation_engine import RecommendationEngine

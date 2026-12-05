@@ -1,8 +1,8 @@
-import json
 from typing import Dict, Any
 from google import genai
 from google.genai import types
 from app.config import settings
+from app.agents.git_agent.prompts import EXPLANATION_SYSTEM_PROMPT, build_explanation_prompt
 
 class LLMExplanationService:
     @staticmethod
@@ -14,36 +14,14 @@ class LLMExplanationService:
             return "LLM API Key not configured. Explanation unavailable."
             
         client = genai.Client(api_key=settings.LLM_API_KEY)
-        
-        system_prompt = """You are a software release risk analyst.
-Explain only the structured evidence provided to you.
-Do not invent metrics or facts.
-Do not modify the supplied numerical risk score.
-Do not introduce external assumptions.
-Clearly distinguish observed evidence from recommendations.
-Format your response nicely in markdown."""
-
-        prompt = f"""
-Please explain the following risk assessment evidence for release {evidence.get('release')} of {evidence.get('repository')}.
-
-Risk Score: {evidence.get('risk_score')}
-Risk Level: {evidence.get('risk_level')}
-Trend: {evidence.get('trend')}
-Data Confidence: {evidence.get('confidence')}
-
-Findings:
-{json.dumps(evidence.get('findings', []), indent=2)}
-
-Recommendations:
-{json.dumps(evidence.get('recommendations', []), indent=2)}
-"""
+        prompt = build_explanation_prompt(evidence)
 
         try:
             response = client.models.generate_content(
                 model=settings.LLM_MODEL,
                 contents=prompt,
                 config=types.GenerateContentConfig(
-                    system_instruction=system_prompt,
+                    system_instruction=EXPLANATION_SYSTEM_PROMPT,
                     temperature=0.2, # Keep it deterministic and factual
                 )
             )

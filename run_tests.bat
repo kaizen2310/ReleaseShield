@@ -2,14 +2,15 @@
 setlocal enabledelayedexpansion
 
 set "PYTHON_EXE=C:\Users\shree\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\python.exe"
+if not exist "%PYTHON_EXE%" set "PYTHON_EXE=%~dp0backend\.venv\Scripts\python.exe"
 cd /d "%~dp0backend"
 set "PYTHONPATH=%cd%\.venv\Lib\site-packages;%cd%"
 
 echo.
 echo ============================================================
-echo   ReleaseShield — Test Suite Runner
+echo   ReleaseShield - Test Suite Runner
 echo   Python: %PYTHON_EXE%
-echo   Scope : backend\tests\  (all test files)
+echo   Scope : backend\tests\  all test files
 echo ============================================================
 echo.
 
@@ -20,7 +21,7 @@ if /i "%~1"=="fast" (
     echo [MODE] Fast mode: skipping live AI-pipeline tests
     echo.
 ) else (
-    echo [MODE] Full mode: including live AI-pipeline tests (may take several minutes)
+    echo [MODE] Full mode: including live AI-pipeline tests - may take several minutes
     echo         Run with argument "fast" to skip AI tests: run_tests.bat fast
     echo.
 )

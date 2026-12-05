@@ -23,7 +23,7 @@ async def fetch_release_data_node(state: GitAgentState) -> GitAgentState:
     print(f"Node: fetch_release_data")
     if "error" in state: return state
     
-    owner, name = state["repository"].split("/")
+    owner, name = state["repository"].split("/", 1)
     tag = state["target_release"]
     
     try:
@@ -40,7 +40,7 @@ async def collect_git_data_node(state: GitAgentState) -> GitAgentState:
     if "error" in state: return state
     
     raw_data = state["release_metadata"]
-    owner, name = state["repository"].split("/")
+    owner, name = state["repository"].split("/", 1)
     
     target_date = raw_data["target_release"].get("published_at") or raw_data["target_release"].get("created_at")
     previous_date = raw_data["previous_release"].get("published_at") or raw_data["previous_release"].get("created_at")
@@ -73,7 +73,7 @@ async def load_historical_baseline_node(state: GitAgentState) -> GitAgentState:
     print(f"Node: load_historical_baseline")
     if "error" in state: return state
     
-    owner, name = state["repository"].split("/")
+    owner, name = state["repository"].split("/", 1)
     window = state.get("historical_window", 10)
     
     db = SessionLocal()
@@ -87,7 +87,7 @@ async def analyze_anomalies_node(state: GitAgentState) -> GitAgentState:
     print(f"Node: analyze_anomalies")
     if "error" in state: return state
     
-    owner, name = state["repository"].split("/")
+    owner, name = state["repository"].split("/", 1)
     tag = state["target_release"]
     current = state["current_metrics"]
     historical = state["historical_metrics"]
@@ -107,7 +107,7 @@ async def calculate_risk_node(state: GitAgentState) -> GitAgentState:
     print(f"Node: calculate_risk")
     if "error" in state: return state
     
-    owner, name = state["repository"].split("/")
+    owner, name = state["repository"].split("/", 1)
     
     # We could fetch previous risk scores from DB for trend analysis
     db = SessionLocal()
@@ -135,24 +135,14 @@ async def calculate_risk_node(state: GitAgentState) -> GitAgentState:
     except Exception as e:
         return {"error": f"Failed to calculate risk: {str(e)}"}
 
+from app.agents.git_agent.tools import build_git_recommendations
+
 async def generate_recommendations_node(state: GitAgentState) -> GitAgentState:
     print(f"Node: generate_recommendations")
     if "error" in state: return state
-    
+
     findings = state.get("findings", [])
-    recommendations = []
-    
-    for f in findings:
-        if f.category == "CODE_CHURN":
-            recommendations.append("Review high-churn files for potential bugs or technical debt.")
-        elif f.category == "CHANGE_SCOPE":
-            recommendations.append("Perform extended regression testing due to the large surface area of changes.")
-        elif f.category == "COMMIT_ACTIVITY":
-            recommendations.append("Ensure rapid commits are well-reviewed; check for potential 'rush-to-release' behavior.")
-            
-    if not recommendations:
-        recommendations.append("No significant anomalies detected. Standard release procedures apply.")
-        
+    recommendations = build_git_recommendations(findings)
     return {"recommendations": recommendations}
 
 async def generate_llm_explanation_node(state: GitAgentState) -> GitAgentState:
@@ -216,7 +206,7 @@ async def finalize_report_node(state: GitAgentState) -> GitAgentState:
     # Persist data
     db = SessionLocal()
     try:
-        owner, name = state["repository"].split("/")
+        owner, name = state["repository"].split("/", 1)
         repo = PersistenceService.get_or_create_repository(db, owner, name)
         
         release_metadata = state.get("release_metadata", {})

@@ -4,6 +4,7 @@ from google import genai
 from google.genai import types
 from pydantic import BaseModel, Field
 from app.config import settings
+from app.agents.git_agent.prompts import CRITIC_SYSTEM_PROMPT, build_critic_prompt
 
 class CriticValidation(BaseModel):
     valid: bool = Field(description="Whether the explanation accurately reflects the deterministic evidence without hallucination.")
@@ -19,32 +20,14 @@ class CriticService:
             return {"valid": True, "feedback": ""} # Pass through if no LLM
             
         client = genai.Client(api_key=settings.LLM_API_KEY)
-        
-        system_prompt = """You are an Evidence Critic for a software risk analysis system.
-Your job is to read an LLM-generated explanation and compare it against the HARD EVIDENCE.
-You must FAIL the validation (valid=False) if the explanation:
-1. Hallucinates a number, metric, or PR that is not in the evidence.
-2. Contradicts the deterministic risk score.
-3. Suggests code changes or bug fixes when the evidence does not support it.
-
-If it passes, set valid=True and feedback=""."""
-
-        prompt = f"""
-HARD EVIDENCE:
-Risk Score: {risk_score}
-Findings:
-{json.dumps(findings, indent=2)}
-
-GENERATED EXPLANATION TO CRITIQUE:
-{explanation}
-"""
+        prompt = build_critic_prompt(explanation, findings, risk_score)
 
         try:
             response = client.models.generate_content(
                 model=settings.LLM_MODEL,
                 contents=prompt,
                 config=types.GenerateContentConfig(
-                    system_instruction=system_prompt,
+                    system_instruction=CRITIC_SYSTEM_PROMPT,
                     temperature=0.0,
                     response_mime_type="application/json",
                     response_schema=CriticValidation,

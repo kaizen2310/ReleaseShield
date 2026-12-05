@@ -1,7 +1,6 @@
 """
 Unit tests for LangGraph workflow nodes and state transitions.
 Tests actual graph node functions and full orchestrator end-to-end runs via ainvoke.
-STRICT RULE: No source file is modified.
 """
 import pytest
 from app.agents.multi_agent_orchestrator import (

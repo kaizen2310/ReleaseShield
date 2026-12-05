@@ -1,7 +1,6 @@
 """
 Unit tests for HybridRiskEngine.
 Tests deterministic blending, hard gates, trend calculation.
-STRICT RULE: No source file is modified.
 """
 import pytest
 from app.services.hybrid_risk_engine import HybridRiskEngine

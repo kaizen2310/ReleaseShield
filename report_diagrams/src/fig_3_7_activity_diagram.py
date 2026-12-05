@@ -10,7 +10,7 @@ cx = 4.60
 draw_circle_node(ax, cx, 7.35, r=0.10, end_node=False)
 draw_arrow(ax, (cx, 7.25), (cx, 7.02))
 
-draw_box(ax, 2.40, 6.50, 4.40, 0.52, "1. Configure Release Context & Scenario Preset", role="blue",
+draw_box(ax, 2.40, 6.50, 4.40, 0.52, "1. Pick Repo/Tag Dropdown & Scenario Preset", role="blue",
          subtext="Repository, Release Tag, Type, Target Env, Preset", fontsize=9.8, sub_fontsize=8.1)
 draw_arrow(ax, (cx, 6.50), (cx, 6.26))
 
@@ -47,7 +47,7 @@ draw_diamond(ax, cx, 2.68, 2.70, 0.72, "Gemini API\nAvailable?", role="red", fon
 draw_polyline_arrow(ax, [(3.25, 2.68), (1.70, 2.68), (1.70, 2.25)], label="Yes", label_xy=(2.35, 2.80), fontsize=8.8)
 draw_polyline_arrow(ax, [(5.95, 2.68), (7.50, 2.68), (7.50, 2.25)], label="No / Fallback", label_xy=(6.85, 2.80), fontsize=8.8)
 
-draw_box(ax, 0.45, 1.72, 2.50, 0.53, "5a. Gemini Explanation", role="purple", subtext="google-genai narrative", fontsize=9.4, sub_fontsize=8.0)
+draw_box(ax, 0.45, 1.72, 2.50, 0.53, "5a. Gemini Explanation", role="purple", subtext="google-genai + Critic validation", fontsize=9.4, sub_fontsize=8.0)
 draw_box(ax, 6.25, 1.72, 2.50, 0.53, "5b. Deterministic Template", role="orange", subtext="Structured Markdown fallback", fontsize=9.4, sub_fontsize=8.0)
 
 draw_polyline_arrow(ax, [(1.70, 1.72), (1.70, 1.48), (cx, 1.48), (cx, 1.38)])

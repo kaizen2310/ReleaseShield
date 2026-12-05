@@ -1,7 +1,6 @@
 """
 Unit tests for the four domain agents:
   CodeAgent, TestAgent, DefectAgent, OperationsAgent.
-STRICT RULE: No source file is modified. Tests only.
 """
 import pytest
 from pydantic import ValidationError

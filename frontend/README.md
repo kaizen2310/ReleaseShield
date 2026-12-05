@@ -1,32 +1,25 @@
-# React + TypeScript + Vite
+# ReleaseShield Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+React 19 + TypeScript + Vite + Tailwind CSS dashboard for the **ReleaseShield** Multi-Agent Software Release Risk Advisor.
 
-Currently, two official plugins are available:
+## Structure
+- `src/App.tsx` — Root application shell rendering `RiskDashboard`.
+- `src/components/RiskDashboard.tsx` — Release configuration form (cascading Repository & Release Tag dropdowns + custom fallback, scenario presets), Hybrid Risk Engine breakdown, XGBoost risk drivers, 4 domain agent cards, interactive actions checklist, recommendations, Gemini explanation report, and mandatory human gatekeeper sign-off.
+- `src/services/api.ts` — Axios API client targeting `VITE_API_BASE_URL` (defaults to `http://localhost:8000/api`).
+- `src/types/index.ts` — TypeScript contracts matching the backend Pydantic schemas.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+## Running Locally
+Use the launcher from the repository root (`ReleaseShield\`):
+```powershell
+..\run_frontend.bat
+```
+Or directly from `frontend/`:
+```powershell
+pnpm install
+pnpm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Build check:
+```powershell
+pnpm run build
+```
