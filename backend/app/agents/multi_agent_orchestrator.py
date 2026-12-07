@@ -1,3 +1,4 @@
+import asyncio
 import json
 import logging
 import dateutil.parser
@@ -24,6 +25,7 @@ from app.services.approval_service import ApprovalService
 from app.services.persistence_service import PersistenceService
 from app.llm.explanation_service import LLMExplanationService
 from app.llm.critic_service import CriticService
+from app.config import settings
 from app.db.database import SessionLocal
 from app.models.repository import Repository
 from app.models.release import Release
@@ -84,12 +86,14 @@ async def gather_adapter_data_node(state: MultiAgentState) -> MultiAgentState:
     test_adapter = TestAdapter()
     defect_adapter = DefectAdapter()
     ops_adapter = OperationsAdapter()
-    
-    git_data = await git_adapter.fetch_data(repo, release, context)
-    test_data = await test_adapter.fetch_data(repo, release, context)
-    defect_data = await defect_adapter.fetch_data(repo, release, context)
-    ops_data = await ops_adapter.fetch_data(repo, release, context)
-    
+
+    git_data, test_data, defect_data, ops_data = await asyncio.gather(
+        git_adapter.fetch_data(repo, release, context),
+        test_adapter.fetch_data(repo, release, context),
+        defect_adapter.fetch_data(repo, release, context),
+        ops_adapter.fetch_data(repo, release, context),
+    )
+
     return {
         "git_data": git_data,
         "test_data": test_data,
@@ -213,16 +217,24 @@ async def generate_explanation_node(state: MultiAgentState) -> MultiAgentState:
     
     explanation = ""
     try:
-        explanation = LLMExplanationService.generate_explanation(evidence)
-        if explanation and "Failed" not in explanation and "Key not configured" not in explanation:
-            validation = CriticService.validate_explanation(
+        explanation = await asyncio.to_thread(LLMExplanationService.generate_explanation, evidence)
+        if (
+            settings.LLM_ENABLE_CRITIC
+            and explanation
+            and "Failed" not in explanation
+            and "Key not configured" not in explanation
+        ):
+            validation = await asyncio.to_thread(
+                CriticService.validate_explanation,
                 explanation=explanation,
                 findings=evidence["findings"],
-                risk_score=state["risk_score"]
+                risk_score=state["risk_score"],
             )
             if not validation.get("valid", True) and validation.get("feedback"):
                 evidence["critic_feedback"] = validation["feedback"]
-                retry_explanation = LLMExplanationService.generate_explanation(evidence)
+                retry_explanation = await asyncio.to_thread(
+                    LLMExplanationService.generate_explanation, evidence
+                )
                 if retry_explanation and "Failed" not in retry_explanation:
                     explanation = retry_explanation
     except Exception as e:

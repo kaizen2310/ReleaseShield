@@ -1,14 +1,16 @@
 import json
 from typing import Dict, Any, List
-from google import genai
 from google.genai import types
 from pydantic import BaseModel, Field
 from app.config import settings
 from app.agents.git_agent.prompts import CRITIC_SYSTEM_PROMPT, build_critic_prompt
+from app.llm.explanation_service import get_gemini_client
+
 
 class CriticValidation(BaseModel):
     valid: bool = Field(description="Whether the explanation accurately reflects the deterministic evidence without hallucination.")
     feedback: str = Field(description="If not valid, specific instructions on what needs to be fixed.")
+
 
 class CriticService:
     @staticmethod
@@ -17,9 +19,10 @@ class CriticService:
         Uses Gemini with Structured Outputs to validate the explanation against the ground-truth evidence.
         """
         if not settings.LLM_API_KEY:
-            return {"valid": True, "feedback": ""} # Pass through if no LLM
-            
-        client = genai.Client(api_key=settings.LLM_API_KEY)
+            return {"valid": True, "feedback": ""}
+
+        timeout_ms = int(min(10.0, max(1.0, settings.LLM_TIMEOUT_SECONDS)) * 1000)
+        client = get_gemini_client(settings.LLM_API_KEY, timeout_ms=timeout_ms, retry_attempts=1)
         prompt = build_critic_prompt(explanation, findings, risk_score)
 
         try:
@@ -31,7 +34,7 @@ class CriticService:
                     temperature=0.0,
                     response_mime_type="application/json",
                     response_schema=CriticValidation,
-                )
+                ),
             )
             return json.loads(response.text)
         except Exception as e:

@@ -24,6 +24,8 @@ class Settings(BaseSettings):
     GITHUB_TOKEN: str = ""
     LLM_API_KEY: str = ""
     LLM_MODEL: str = "gemini-1.5-pro"
+    LLM_TIMEOUT_SECONDS: float = 12.0
+    LLM_ENABLE_CRITIC: bool = True
 
     model_config = SettingsConfigDict(
         env_file=os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), ".env"),

@@ -152,6 +152,11 @@ export const RiskDashboard = () => {
         scenario
       });
       setReport(data);
+      getReleaseVersions(trimmedRepo)
+        .then((list) => {
+          if (list.length > 0) setVersions(list);
+        })
+        .catch(() => {});
       getRepositories().then(setRepositories).catch(() => {});
     } catch (err: any) {
       setError(err.response?.data?.detail || err.message || 'An error occurred during multi-agent analysis.');
@@ -458,7 +463,9 @@ export const RiskDashboard = () => {
             {loading ? (
               <>
                 <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-                Evaluating 4 Agents & XGBoost...
+                {versions.some((v) => v.tag_name === release && !v.cached)
+                  ? 'Fetching GitHub Release & Evaluating Agents...'
+                  : 'Evaluating 4 Agents & XGBoost...'}
               </>
             ) : (
               'Run Multi-Agent Risk Assessment'

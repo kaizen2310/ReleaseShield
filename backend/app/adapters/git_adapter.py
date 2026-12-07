@@ -20,14 +20,17 @@ class GitAdapter(BaseAdapter):
             raw_data = await GitHubService.get_release_data(owner, name, release)
             target_date = raw_data["target_release"].get("published_at") or raw_data["target_release"].get("created_at")
             previous_date = raw_data["previous_release"].get("published_at") or raw_data["previous_release"].get("created_at")
-            
-            pull_requests = []
-            if target_date and previous_date:
-                try:
-                    from app.github.prs import get_prs_between_dates
-                    pull_requests = await get_prs_between_dates(owner, name, previous_date, target_date)
-                except Exception:
-                    pull_requests = []
+
+            if "pull_requests" in raw_data:
+                pull_requests = raw_data["pull_requests"]
+            else:
+                pull_requests = []
+                if target_date and previous_date:
+                    try:
+                        from app.github.prs import get_prs_between_dates
+                        pull_requests = await get_prs_between_dates(owner, name, previous_date, target_date)
+                    except Exception:
+                        pull_requests = []
                     
             metrics = MetricsService.calculate_metrics(raw_data, pull_requests)
             metrics_dict = metrics.model_dump()

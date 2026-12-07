@@ -474,7 +474,7 @@ ReleaseShield/
 │   │   ├── services/            # HybridRiskEngine, RecommendationEngine, ApprovalService, PersistenceService, BaselineService, MetricsService, RiskService, GitHubService
 │   │   └── utils/               # dates.py
 │   ├── scripts/                 # collect_historical_releases.py, evaluate_risk_accuracy.py, migrate_dependency_changes.py
-│   └── tests/                   # 228 automated unit, adapter, orchestrator, and integration tests
+│   └── tests/                   # 232 automated unit, adapter, orchestrator, and integration tests
 │
 ├── frontend/
 │   ├── package.json             # React 19, Vite 8, Tailwind 4, Axios, TypeScript
@@ -593,12 +593,12 @@ $env:PYTHONPATH = "$PWD\.venv\Lib\site-packages;$PWD"
 
 ## 8. Testing & Verification
 
-The repository contains **228 automated tests** across 15 test modules in `backend/tests/`:
+The repository contains **232 automated tests** across 15 test modules in `backend/tests/`:
 
 | Command | Scope | Speed | Result |
 | :--- | :--- | :---: | :--- |
-| `.\run_tests.bat fast` | 196 fast unit, adapter, DB persistence, critic-mock, & API tests (skips live Gemini orchestrator runs) | `< 1s` | **196 passed** |
-| `.\run_tests.bat` | Full 228-test suite (includes live Gemini integration tests in `test_orchestrator_nodes.py` & `test_integration_extended.py`) | ~2–3 min | Runs end-to-end against live pipeline |
+| `.\run_tests.bat fast` | 200 fast unit, adapter, DB persistence, critic-mock, & API tests (skips live Gemini orchestrator runs) | `< 1s` | **200 passed** |
+| `.\run_tests.bat` | Full 232-test suite (includes live Gemini integration tests in `test_orchestrator_nodes.py` & `test_integration_extended.py`) | ~2–3 min | Runs end-to-end against live pipeline |
 
 All pytest runs are isolated to a temporary SQLite database via [`tests/conftest.py`](backend/tests/conftest.py) so running tests never modifies your local `backend/app/releaseshield.db`.
 

@@ -225,3 +225,83 @@ class TestOrchestratorCriticAndHistory:
             data = await adapter.fetch_data("org/sub/repo", "v1.0.0", {"scenario": "standard_healthy"})
         assert data["is_synthetic"] is True
         assert "code_churn" in data["metrics"]
+
+
+class TestGitHubPerformanceOptimizations:
+
+    def test_github_cache_sanitizes_search_query_filenames(self, tmp_path, monkeypatch):
+        from app.github.cache import GitHubCache
+        monkeypatch.setattr(GitHubCache, "CACHE_DIR", str(tmp_path))
+        key = "/search/issues?q=repo:expressjs/express is:pr is:merged merged:2025-01-01T00:00:00Z..2025-02-01T00:00:00Z&per_page=100&page=1"
+        payload = {"total_count": 2, "items": [{"number": 101}, {"number": 102}]}
+        GitHubCache.set("unknown", "unknown", key, payload)
+        loaded = GitHubCache.get("unknown", "unknown", key)
+        assert loaded == payload
+
+    def test_find_target_and_previous_release_skips_prereleases(self):
+        from app.github.releases import find_target_and_previous_release
+        rels = [
+            {"tag_name": "v2.0.0-rc.1", "prerelease": True, "draft": False, "published_at": "2026-03-01T00:00:00Z"},
+            {"tag_name": "v2.0.0", "prerelease": False, "draft": False, "published_at": "2026-02-15T00:00:00Z"},
+            {"tag_name": "v1.9.0-beta", "prerelease": True, "draft": False, "published_at": "2026-02-01T00:00:00Z"},
+            {"tag_name": "v1.8.0", "prerelease": False, "draft": False, "published_at": "2026-01-10T00:00:00Z"},
+        ]
+        target, prev = find_target_and_previous_release(rels, "v2.0.0")
+        assert target is not None and target["tag_name"] == "v2.0.0"
+        assert prev is not None and prev["tag_name"] == "v1.8.0"
+
+    @pytest.mark.asyncio
+    async def test_github_service_skips_tag_lookup_when_present_in_all_releases(self, tmp_path, monkeypatch):
+        from unittest.mock import AsyncMock
+        from app.github.cache import GitHubCache
+        from app.services.github_service import GitHubService
+
+        monkeypatch.setattr(GitHubCache, "CACHE_DIR", str(tmp_path))
+        releases_payload = [
+            {"tag_name": "v2.0.0", "draft": False, "prerelease": False, "published_at": "2026-02-15T00:00:00Z"},
+            {"tag_name": "v1.0.0", "draft": False, "prerelease": False, "published_at": "2026-01-01T00:00:00Z"},
+        ]
+
+        with patch("app.services.github_service.releases.get_all_releases", new_callable=AsyncMock, return_value=releases_payload), \
+             patch("app.services.github_service.releases.get_release_by_tag", new_callable=AsyncMock) as mock_by_tag, \
+             patch("app.services.github_service.commits.compare_commits", new_callable=AsyncMock, return_value={"commits": [], "files": []}), \
+             patch("app.services.github_service.prs.get_prs_between_dates", new_callable=AsyncMock, return_value=[{"number": 1}]):
+            data = await GitHubService.get_release_data("acme", "demo", "v2.0.0")
+
+        mock_by_tag.assert_not_awaited()
+        assert data["target_release"]["tag_name"] == "v2.0.0"
+        assert data["previous_release"]["tag_name"] == "v1.0.0"
+        assert data["pull_requests"] == [{"number": 1}]
+
+    @pytest.mark.asyncio
+    async def test_get_prs_between_dates_caps_search_pages_and_falls_back(self):
+        from unittest.mock import AsyncMock, MagicMock
+        from app.github import prs
+
+        search_items = [
+            {"number": i, "created_at": "2026-01-02T00:00:00Z", "closed_at": "2026-01-03T00:00:00Z"}
+            for i in range(1, 61)
+        ]
+
+        async def fake_get(endpoint, params=None, use_cache=True, save_headers=True):
+            if endpoint == "/search/issues":
+                resp = MagicMock()
+                resp.json.return_value = {"items": search_items}
+                resp.headers = {"Link": '<https://api.github.com/next>; rel="next"'}
+                return resp
+            if endpoint.endswith("/pulls/1"):
+                raise RuntimeError("transient error")
+            resp = MagicMock()
+            num = int(endpoint.rsplit("/", 1)[-1])
+            resp.json.return_value = {"number": num, "created_at": "2026-01-02T00:00:00Z", "merged_at": "2026-01-03T00:00:00Z", "additions": 10, "deletions": 2}
+            return resp
+
+        with patch.object(prs.github_client, "get", side_effect=fake_get) as mock_get:
+            details = await prs.get_prs_between_dates("acme", "demo", "2026-01-01T00:00:00Z", "2026-02-01T00:00:00Z")
+
+        # Should fetch only 1 search page (already >= 50 items) + 50 PR details = 51 calls
+        search_calls = [c for c in mock_get.call_args_list if c.args[0] == "/search/issues"]
+        assert len(search_calls) == 1
+        assert len(details) == 50
+        assert details[0]["number"] == 1
+        assert details[0]["merged_at"] == "2026-01-03T00:00:00Z"
