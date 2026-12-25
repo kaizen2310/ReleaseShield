@@ -26,6 +26,9 @@ class TestApprovalService:
         """Clear both in-memory fallback and isolated test DB rows before each test."""
         _IN_MEMORY_APPROVALS.clear()
         _IN_MEMORY_ACTION_TOGGLES.clear()
+        # Import SessionLocal from the database module at setup time so the
+        # session-scoped fixture's patch is reflected here.
+        from app.db.database import SessionLocal
         db = SessionLocal()
         try:
             db.query(ApprovalRecord).delete()

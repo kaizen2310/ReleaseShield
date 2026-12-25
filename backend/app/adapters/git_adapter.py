@@ -17,7 +17,12 @@ class GitAdapter(BaseAdapter):
         scenario = context.get("scenario", "standard_healthy")
         
         try:
-            raw_data = await GitHubService.get_release_data(owner, name, release)
+            raw_data = await GitHubService.get_release_data(
+                owner,
+                name,
+                release,
+                use_cache=not context.get("refresh", False),
+            )
             target_date = raw_data["target_release"].get("published_at") or raw_data["target_release"].get("created_at")
             previous_date = raw_data["previous_release"].get("published_at") or raw_data["previous_release"].get("created_at")
 

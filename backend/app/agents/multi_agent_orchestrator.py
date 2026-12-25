@@ -79,7 +79,8 @@ async def gather_adapter_data_node(state: MultiAgentState) -> MultiAgentState:
         "release_type": req.get("release_type", "MINOR"),
         "custom_test_metrics": req.get("custom_test_metrics"),
         "custom_defect_metrics": req.get("custom_defect_metrics"),
-        "custom_operations_metrics": req.get("custom_operations_metrics")
+        "custom_operations_metrics": req.get("custom_operations_metrics"),
+        "refresh": req.get("refresh", False)
     }
     
     git_adapter = GitAdapter()
@@ -166,13 +167,16 @@ async def run_hybrid_risk_engine_node(state: MultiAgentState) -> MultiAgentState
         previous_scores=previous_scores
     )
     
+    git_data = state.get("git_data") or {}
+    confidence = 0.72 if git_data.get("is_synthetic", True) else 0.94
+
     return {
         "risk_score": score,
         "risk_level": level.value,
         "hybrid_engine": breakdown.model_dump(),
         "risk_drivers": [d.model_dump() for d in drivers],
         "trend": trend.value,
-        "confidence": 0.94
+        "confidence": confidence
     }
 
 async def generate_recommendations_node(state: MultiAgentState) -> MultiAgentState:

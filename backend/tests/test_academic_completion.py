@@ -12,6 +12,7 @@ from httpx import AsyncClient, ASGITransport
 
 import app.db.database as db_mod
 from app.main import app
+from app.github.cache import GitHubCache
 from app.models.approval import ApprovalRecord
 from app.models.risk_assessment import RiskAssessmentDB
 from app.schemas.unified_risk import ActionStatus, ApprovalStatus
@@ -184,7 +185,20 @@ class TestOrchestratorCriticAndHistory:
         assert data[0]["release"] == "v1.0.0"
 
     @pytest.mark.asyncio
-    async def test_repositories_endpoint_returns_cached_repos(self):
+    async def test_repositories_endpoint_returns_cached_repos(self, tmp_path, monkeypatch):
+        monkeypatch.setattr(GitHubCache, "CACHE_DIR", str(tmp_path))
+        GitHubCache.set(
+            "facebook",
+            "react",
+            "/repos/facebook/react/releases?per_page=100",
+            [{"tag_name": "v19.0.0", "published_at": "2024-12-05T00:00:00Z", "url": "https://api.github.com/repos/facebook/react/releases/1"}],
+        )
+        GitHubCache.set(
+            "expressjs",
+            "express",
+            "/repos/expressjs/express/releases?per_page=100",
+            [{"tag_name": "v5.0.0", "published_at": "2024-10-15T00:00:00Z", "url": "https://api.github.com/repos/expressjs/express/releases/1"}],
+        )
         async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
             resp = await client.get("/api/releases/repositories")
         assert resp.status_code == 200
@@ -193,7 +207,17 @@ class TestOrchestratorCriticAndHistory:
         assert "expressjs/express" in repos
 
     @pytest.mark.asyncio
-    async def test_versions_endpoint_returns_cached_versions(self):
+    async def test_versions_endpoint_returns_cached_versions(self, tmp_path, monkeypatch):
+        monkeypatch.setattr(GitHubCache, "CACHE_DIR", str(tmp_path))
+        GitHubCache.set(
+            "facebook",
+            "react",
+            "/repos/facebook/react/releases?per_page=100",
+            [
+                {"tag_name": "v19.0.0", "published_at": "2024-12-05T00:00:00Z", "draft": False, "prerelease": False},
+                {"tag_name": "v18.3.1", "published_at": "2024-04-25T00:00:00Z", "draft": False, "prerelease": False},
+            ],
+        )
         async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
             resp = await client.get("/api/releases/versions", params={"repository": "facebook/react"})
         assert resp.status_code == 200
