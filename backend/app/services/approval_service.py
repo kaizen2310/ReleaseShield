@@ -1,4 +1,5 @@
 from datetime import datetime, timezone
+import logging
 from typing import Dict, Any, Optional
 from sqlalchemy import func
 from app.db.database import SessionLocal
@@ -6,6 +7,8 @@ from app.models.approval import ApprovalRecord
 from app.schemas.unified_risk import (
     ApprovalStatus, HumanApprovalDetails, ActionStatus
 )
+
+logger = logging.getLogger(__name__)
 
 # In-memory stores for fallback if DB is temporarily offline or uninitialized
 _IN_MEMORY_APPROVALS: Dict[str, Dict[str, Any]] = {}
@@ -86,6 +89,7 @@ class ApprovalService:
         key = cls._key(repository, release)
         now_iso = datetime.now(timezone.utc).isoformat()
         actions_map = dict(_IN_MEMORY_ACTION_TOGGLES.get(key, {}))
+        previous_approval = _IN_MEMORY_APPROVALS.get(key)
 
         # Save to memory fallback
         _IN_MEMORY_APPROVALS[key] = {
@@ -116,8 +120,18 @@ class ApprovalService:
             db.add(rec)
             db.commit()
             db.refresh(rec)
-        except Exception:
-            pass
+        except Exception as exc:
+            if db is not None:
+                try:
+                    db.rollback()
+                except Exception:
+                    pass
+            if previous_approval is None:
+                _IN_MEMORY_APPROVALS.pop(key, None)
+            else:
+                _IN_MEMORY_APPROVALS[key] = previous_approval
+            logger.error("Could not persist approval sign-off: %s", exc)
+            raise RuntimeError("Could not persist approval sign-off") from exc
         finally:
             if db is not None:
                 try:
@@ -145,6 +159,7 @@ class ApprovalService:
         """Persist action checklist status to DB (with in-memory fallback)."""
         key = cls._key(repository, release)
         actions_map = dict(_IN_MEMORY_ACTION_TOGGLES.get(key, {}))
+        previous_actions = dict(_IN_MEMORY_ACTION_TOGGLES.get(key, {}))
         actions_map[action_id] = status.value
         _IN_MEMORY_ACTION_TOGGLES[key] = actions_map
 
@@ -166,8 +181,18 @@ class ApprovalService:
                 )
                 db.add(rec)
             db.commit()
-        except Exception:
-            pass
+        except Exception as exc:
+            if db is not None:
+                try:
+                    db.rollback()
+                except Exception:
+                    pass
+            if previous_actions:
+                _IN_MEMORY_ACTION_TOGGLES[key] = previous_actions
+            else:
+                _IN_MEMORY_ACTION_TOGGLES.pop(key, None)
+            logger.error("Could not persist action checklist status: %s", exc)
+            raise RuntimeError("Could not persist action checklist status") from exc
         finally:
             if db is not None:
                 try:

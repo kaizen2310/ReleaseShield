@@ -98,6 +98,7 @@ export interface ReleaseAnalysisRequest {
   repository: string;
   release: string;
   historical_window?: number;
+  refresh?: boolean;
   release_type?: ReleaseType;
   target_environment?: string;
   scenario?: string;

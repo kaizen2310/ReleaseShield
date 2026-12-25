@@ -6,9 +6,14 @@ from app.github.cache import GitHubCache
 
 class GitHubService:
     @staticmethod
-    async def get_release_data(owner: str, repo: str, tag: str) -> Dict[str, Any]:
+    async def get_release_data(
+        owner: str,
+        repo: str,
+        tag: str,
+        use_cache: bool = True,
+    ) -> Dict[str, Any]:
         # Single cached/API fetch of releases resolves both target_release and previous_release
-        all_releases = await releases.get_all_releases(owner, repo, limit=100)
+        all_releases = await releases.get_all_releases(owner, repo, limit=100, use_cache=use_cache)
         target_release, previous_release = releases.find_target_and_previous_release(all_releases, tag)
 
         if target_release is None:

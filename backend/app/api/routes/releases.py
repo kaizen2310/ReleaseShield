@@ -31,7 +31,8 @@ async def analyze_release(request: ReleaseAnalysisRequest) -> Any:
     and Hybrid Risk Engine (Deterministic Rules + XGBoost Model)
     to generate a complete, explainable release risk assessment.
     """
-    if "/" not in request.repository:
+    repo_parts = request.repository.strip().split("/")
+    if len(repo_parts) != 2 or not all(part and not any(ch.isspace() for ch in part) for part in repo_parts):
         raise HTTPException(status_code=400, detail="Invalid repository format. Must be owner/name (e.g. facebook/react).")
     if not request.release:
         raise HTTPException(status_code=400, detail="Target release tag must be provided.")
@@ -306,14 +307,17 @@ async def submit_approval(request: ApprovalSubmissionRequest) -> HumanApprovalDe
     Submits a mandatory human approval decision (APPROVE, REJECT, CHANGES_REQUESTED).
     ReleaseShield provides release-readiness advisory; human sign-off is mandatory before deployment.
     """
-    return ApprovalService.submit_approval(
-        repository=request.repository,
-        release=request.release,
-        status=request.status,
-        approver_name=request.approver_name,
-        approver_role=request.approver_role,
-        notes=request.notes or ""
-    )
+    try:
+        return ApprovalService.submit_approval(
+            repository=request.repository,
+            release=request.release,
+            status=request.status,
+            approver_name=request.approver_name,
+            approver_role=request.approver_role,
+            notes=request.notes or ""
+        )
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
 
 @router.get("/approval")
 async def get_approval(
@@ -326,14 +330,17 @@ async def get_approval(
 @router.post("/actions/toggle")
 async def toggle_action(request: ActionToggleRequest) -> Dict[str, Any]:
     """Toggles status of an action in the release readiness checklist and persists it."""
+    try:
+        ApprovalService.toggle_action(
+            repository=request.repository,
+            release=request.release,
+            action_id=request.action_id,
+            status=request.status
+        )
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
     toggle_key = f"{request.repository}::{request.release}::{request.action_id}"
     _ACTION_TOGGLE_STORE[toggle_key] = request.status.value
-    ApprovalService.toggle_action(
-        repository=request.repository,
-        release=request.release,
-        action_id=request.action_id,
-        status=request.status
-    )
     return {
         "action_id": request.action_id,
         "status": request.status.value,

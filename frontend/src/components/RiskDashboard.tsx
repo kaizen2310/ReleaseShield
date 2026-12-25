@@ -44,6 +44,7 @@ export const RiskDashboard = () => {
   const [report, setReport] = useState<UnifiedRiskReport | null>(null);
 
   const versionsReqIdRef = useRef(0);
+  const analysisReqIdRef = useRef(0);
   const lastFetchedRepoRef = useRef('');
 
   const repoFieldId = useId();
@@ -140,6 +141,7 @@ export const RiskDashboard = () => {
       setError('Please specify both a repository (owner/name) and a target release tag.');
       return;
     }
+    const reqId = ++analysisReqIdRef.current;
     setLoading(true);
     setError('');
     
@@ -149,8 +151,10 @@ export const RiskDashboard = () => {
         release: trimmedRelease,
         release_type: releaseType,
         target_environment: environment,
-        scenario
+        scenario,
+        refresh: false
       });
+      if (reqId !== analysisReqIdRef.current) return;
       setReport(data);
       getReleaseVersions(trimmedRepo)
         .then((list) => {
@@ -159,9 +163,12 @@ export const RiskDashboard = () => {
         .catch(() => {});
       getRepositories().then(setRepositories).catch(() => {});
     } catch (err: any) {
+      if (reqId !== analysisReqIdRef.current) return;
       setError(err.response?.data?.detail || err.message || 'An error occurred during multi-agent analysis.');
     } finally {
-      setLoading(false);
+      if (reqId === analysisReqIdRef.current) {
+        setLoading(false);
+      }
     }
   };
 

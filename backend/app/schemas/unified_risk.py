@@ -47,45 +47,45 @@ class RiskFinding(BaseModel):
 # Domain Metrics
 class CodeMetrics(BaseModel):
     commit_count: int = 0
-    files_changed: int = 0
-    lines_added: int = 0
-    lines_deleted: int = 0
-    code_churn: int = 0
-    unique_contributors: int = 0
-    pr_count: int = 0
-    avg_pr_merge_time_hours: float = 0.0
-    high_risk_files_touched: int = 0
+    files_changed: int = Field(default=0, ge=0)
+    lines_added: int = Field(default=0, ge=0)
+    lines_deleted: int = Field(default=0, ge=0)
+    code_churn: int = Field(default=0, ge=0)
+    unique_contributors: int = Field(default=0, ge=0)
+    pr_count: int = Field(default=0, ge=0)
+    avg_pr_merge_time_hours: float = Field(default=0.0, ge=0.0)
+    high_risk_files_touched: int = Field(default=0, ge=0)
 
 class TestMetrics(BaseModel):
-    total_tests: int = 0
-    passed_tests: int = 0
-    failed_tests: int = 0
-    skipped_tests: int = 0
-    pass_rate_pct: float = 100.0
-    coverage_pct: float = 85.0
-    coverage_delta_pct: float = 0.0
-    flaky_tests_count: int = 0
-    duration_seconds: float = 0.0
+    total_tests: int = Field(default=0, ge=0)
+    passed_tests: int = Field(default=0, ge=0)
+    failed_tests: int = Field(default=0, ge=0)
+    skipped_tests: int = Field(default=0, ge=0)
+    pass_rate_pct: float = Field(default=100.0, ge=0.0, le=100.0)
+    coverage_pct: float = Field(default=85.0, ge=0.0, le=100.0)
+    coverage_delta_pct: float = Field(default=0.0, ge=-100.0, le=100.0)
+    flaky_tests_count: int = Field(default=0, ge=0)
+    duration_seconds: float = Field(default=0.0, ge=0.0)
     untested_critical_modules: List[str] = Field(default_factory=list)
 
 class DefectMetrics(BaseModel):
-    open_blockers: int = 0
-    open_critical: int = 0
-    open_major: int = 0
-    defect_density_per_kloc: float = 0.0
-    bug_escape_rate_pct: float = 0.0
-    regression_defects: int = 0
-    mttr_hours: float = 0.0
+    open_blockers: int = Field(default=0, ge=0)
+    open_critical: int = Field(default=0, ge=0)
+    open_major: int = Field(default=0, ge=0)
+    defect_density_per_kloc: float = Field(default=0.0, ge=0.0)
+    bug_escape_rate_pct: float = Field(default=0.0, ge=0.0, le=100.0)
+    regression_defects: int = Field(default=0, ge=0)
+    mttr_hours: float = Field(default=0.0, ge=0.0)
     blocker_tickets: List[str] = Field(default_factory=list)
 
 class OperationsMetrics(BaseModel):
-    pipeline_success_rate_pct: float = 100.0
-    recent_failed_pipelines: int = 0
+    pipeline_success_rate_pct: float = Field(default=100.0, ge=0.0, le=100.0)
+    recent_failed_pipelines: int = Field(default=0, ge=0)
     staging_deploy_status: str = "HEALTHY" # HEALTHY, DEGRADED, FAILED
-    staging_rollbacks_7d: int = 0
+    staging_rollbacks_7d: int = Field(default=0, ge=0)
     infra_config_drift: bool = False
-    p95_latency_delta_ms: float = 0.0
-    error_budget_burn_pct: float = 0.0
+    p95_latency_delta_ms: float = Field(default=0.0)
+    error_budget_burn_pct: float = Field(default=0.0, ge=0.0)
 
 class AgentResult(BaseModel):
     agent_name: str
@@ -159,9 +159,10 @@ class UnifiedRiskReport(BaseModel):
     approval: HumanApprovalDetails = Field(default_factory=HumanApprovalDetails)
 
 class ReleaseAnalysisRequest(BaseModel):
-    repository: str
-    release: str
+    repository: str = Field(min_length=1)
+    release: str = Field(min_length=1)
     historical_window: int = 10
+    refresh: bool = False
     release_type: ReleaseType = ReleaseType.MINOR
     target_environment: str = "production"
     scenario: str = "standard_healthy"
@@ -170,11 +171,11 @@ class ReleaseAnalysisRequest(BaseModel):
     custom_operations_metrics: Optional[Dict[str, Any]] = None
 
 class ApprovalSubmissionRequest(BaseModel):
-    repository: str
-    release: str
+    repository: str = Field(min_length=1)
+    release: str = Field(min_length=1)
     status: ApprovalStatus
-    approver_name: str
-    approver_role: str
+    approver_name: str = Field(min_length=1, pattern=r".*\S.*")
+    approver_role: str = Field(min_length=1, pattern=r".*\S.*")
     notes: Optional[str] = ""
 
 class ActionToggleRequest(BaseModel):
