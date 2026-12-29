@@ -633,3 +633,6 @@ All source scripts and rendered diagrams are organized in [`report_diagrams/`](r
 | Fig 4.2 | XGBoost Prediction & Attribution Flowchart | [`report_diagrams/png/fig_4_2_xgboost_attribution_flowchart.png`](report_diagrams/png/fig_4_2_xgboost_attribution_flowchart.png) |
 | Fig 4.3 | Domain Agents Deterministic Scoring Flowchart | [`report_diagrams/png/fig_4_3_domain_agents_flowchart.png`](report_diagrams/png/fig_4_3_domain_agents_flowchart.png) |
 | Fig 4.4 | Historical Baseline Z-Score & Ratio Flowchart | [`report_diagrams/png/fig_4_4_baseline_anomaly_flowchart.png`](report_diagrams/png/fig_4_4_baseline_anomaly_flowchart.png) |
+
+
+A Fuijtsu industry sponcered project 
